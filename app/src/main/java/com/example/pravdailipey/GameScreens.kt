@@ -65,14 +65,15 @@ fun MainMenu(
             )
         ) {
             // ЛОГОТИП
-            Image(
-                painter = painterResource(id = R.drawable.logo),
-                contentDescription = "ПРАВДА ИЛИ ПЕЙ!",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(125.dp),
-                contentScale = ContentScale.Fit
-            )
+Image(
+    painter = painterResource(id = R.drawable.logo),
+    contentDescription = "ПРАВДА ИЛИ ПЕЙ!",
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(312.dp)
+        .offset(y = (-12).dp),
+    contentScale = ContentScale.Fit
+)
 
             // ПЕРВЫЙ РЯД
             Row(

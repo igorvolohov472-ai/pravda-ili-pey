@@ -64,95 +64,11 @@ fun GameApp() {
     }
 
     val customWheels = remember {
-    mutableStateListOf<CustomWheel>().apply {
-        addAll(CustomWheelStorage.load(context))
-    }
-}
-
-fun saveCustomWheels() {
-    CustomWheelStorage.save(context, customWheels.toList())
-}
-
-fun addCustomWheel(name: String) {
-    val cleanName = name.trim()
-
-    if (
-        cleanName.isNotBlank() &&
-        customWheels.none {
-            it.name.equals(cleanName, ignoreCase = true)
-        }
-    ) {
-        customWheels.add(
-            CustomWheel(name = cleanName)
-        )
-        saveCustomWheels()
-    }
-}
-
-fun renameCustomWheel(id: String, name: String) {
-    val cleanName = name.trim()
-    val index = customWheels.indexOfFirst { it.id == id }
-
-    if (
-        index >= 0 &&
-        cleanName.isNotBlank() &&
-        customWheels.none {
-            it.id != id &&
-                it.name.equals(cleanName, ignoreCase = true)
-        }
-    ) {
-        customWheels[index] =
-            customWheels[index].copy(name = cleanName)
-
-        saveCustomWheels()
-    }
-}
-
-fun deleteCustomWheel(id: String) {
-    customWheels.removeAll { it.id == id }
-    saveCustomWheels()
-}
-
-fun addDrinkToWheel(id: String, drink: String) {
-    val index = customWheels.indexOfFirst { it.id == id }
-    val cleanDrink = drink.trim()
-
-    if (index >= 0 && cleanDrink.isNotBlank()) {
-        val wheel = customWheels[index]
-
-        if (
-            wheel.drinks.size < 30 &&
-            wheel.drinks.none {
-                it.equals(cleanDrink, ignoreCase = true)
-            }
-        ) {
-            customWheels[index] = wheel.copy(
-                drinks = wheel.drinks + cleanDrink
-            )
-            saveCustomWheels()
+        mutableStateListOf<CustomWheel>().apply {
+            addAll(CustomWheelStorage.load(context))
         }
     }
-}
 
-fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
-    val index = customWheels.indexOfFirst { it.id == id }
-
-    if (index >= 0) {
-        val wheel = customWheels[index]
-
-        if (drinkIndex in wheel.drinks.indices) {
-            val updated = wheel.drinks.toMutableList()
-            updated.removeAt(drinkIndex)
-
-            customWheels[index] = wheel.copy(
-                drinks = updated
-            )
-            saveCustomWheels()
-        }
-    }
-}
-
-    // Загружаем собственные категории и вопросы
     val customCategories = remember {
         mutableStateListOf<CustomCategory>().apply {
             addAll(CustomQuestionStorage.load(context))
@@ -160,11 +76,14 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
     }
 
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
-    var newPlayer by remember { mutableStateOf("") }
 
-    var wheelFromGame by remember {
-        mutableStateOf(false)
-    }
+    var wheelFromGame by remember { mutableStateOf(false) }
+
+    var selectedWheelId by remember { mutableStateOf<String?>(null) }
+
+    var showWheelPrompt by remember { mutableStateOf(false) }
+    var showWheelPicker by remember { mutableStateOf(false) }
+    var returnToWheelPicker by remember { mutableStateOf(false) }
 
     var selectedPlayers by remember {
         mutableStateOf(setOf<String>())
@@ -178,9 +97,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
         mutableStateOf(listOf<GameRoundQuestion>())
     }
 
-    var questionIndex by remember {
-        mutableIntStateOf(0)
-    }
+    var questionIndex by remember { mutableIntStateOf(0) }
 
     var gameAnswers by remember {
         mutableStateOf<Map<String, Int>>(emptyMap())
@@ -194,8 +111,10 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
         mutableStateOf<Map<String, PlayerStats>>(emptyMap())
     }
 
-    var showExitDialog by remember {
-        mutableStateOf(false)
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    val selectedWheel = customWheels.find {
+        it.id == selectedWheelId
     }
 
     fun savePlayers() {
@@ -204,18 +123,93 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
             .apply()
     }
 
-    fun saveWheelDrinks() {
-        prefs.edit()
-            .putStringSet("wheel_drinks", wheelDrinks.toSet())
-            .apply()
+    fun saveCustomWheels() {
+        CustomWheelStorage.save(context, customWheels.toList())
     }
 
-    // Сохраняем собственные категории и вопросы
+    fun addCustomWheel(name: String) {
+        val cleanName = name.trim()
+
+        if (
+            cleanName.isNotBlank() &&
+            customWheels.none {
+                it.name.equals(cleanName, ignoreCase = true)
+            }
+        ) {
+            customWheels.add(CustomWheel(name = cleanName))
+            saveCustomWheels()
+        }
+    }
+
+    fun renameCustomWheel(id: String, name: String) {
+        val cleanName = name.trim()
+        val index = customWheels.indexOfFirst { it.id == id }
+
+        if (
+            index >= 0 &&
+            cleanName.isNotBlank() &&
+            customWheels.none {
+                it.id != id &&
+                    it.name.equals(cleanName, ignoreCase = true)
+            }
+        ) {
+            customWheels[index] =
+                customWheels[index].copy(name = cleanName)
+            saveCustomWheels()
+        }
+    }
+
+    fun deleteCustomWheel(id: String) {
+        customWheels.removeAll { it.id == id }
+
+        if (selectedWheelId == id) {
+            selectedWheelId = null
+        }
+
+        saveCustomWheels()
+    }
+
+    fun addDrinkToWheel(id: String, drink: String) {
+        val index = customWheels.indexOfFirst { it.id == id }
+        val cleanDrink = drink.trim()
+
+        if (index >= 0 && cleanDrink.isNotBlank()) {
+            val wheel = customWheels[index]
+
+            if (
+                wheel.drinks.size < 30 &&
+                wheel.drinks.none {
+                    it.equals(cleanDrink, ignoreCase = true)
+                }
+            ) {
+                customWheels[index] = wheel.copy(
+                    drinks = wheel.drinks + cleanDrink
+                )
+                saveCustomWheels()
+            }
+        }
+    }
+
+    fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
+        val index = customWheels.indexOfFirst { it.id == id }
+
+        if (index >= 0) {
+            val wheel = customWheels[index]
+
+            if (drinkIndex in wheel.drinks.indices) {
+                val updated = wheel.drinks.toMutableList()
+                updated.removeAt(drinkIndex)
+
+                customWheels[index] = wheel.copy(
+                    drinks = updated
+                )
+                saveCustomWheels()
+            }
+        }
+    }
+
     fun saveCustomCategories() {
-        CustomQuestionStorage.save(
-            context,
-            customCategories.toList()
-        )
+        CustomQuestionStorage.save(context, customCategories.toList())
     }
 
     fun addCustomCategory(name: String, color: Long) {
@@ -228,10 +222,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
             }
         ) {
             customCategories.add(
-                CustomCategory(
-                    name = cleanName,
-                    color = color
-                )
+                CustomCategory(name = cleanName, color = color)
             )
             saveCustomCategories()
         }
@@ -336,7 +327,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
         }
     }
 
-    fun startGame() {
+    fun prepareGame() {
         val deck = mutableListOf<GameRoundQuestion>()
 
         if ("❤️ ОТНОШЕНИЯ" in selectedCategories) {
@@ -381,7 +372,6 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
             }
         }
 
-        // Добавляем выбранные пользовательские категории
         customCategories
             .filter { "custom:${it.id}" in selectedCategories }
             .forEach { category ->
@@ -408,7 +398,26 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
         gameAnswers = selectedPlayers.associateWith { 0 }
         gameDrinks = selectedPlayers.associateWith { 0 }
 
+        selectedWheelId = null
+        showWheelPrompt = true
+    }
+
+    fun startGameWithoutWheel() {
+        selectedWheelId = null
+        showWheelPrompt = false
+        showWheelPicker = false
         screen = "ИГРА"
+    }
+
+    fun startGameWithWheel(id: String) {
+        val wheel = customWheels.find { it.id == id }
+
+        if (wheel != null && wheel.drinks.isNotEmpty()) {
+            selectedWheelId = id
+            showWheelPrompt = false
+            showWheelPicker = false
+            screen = "ИГРА"
+        }
     }
 
     fun finishGame() {
@@ -434,9 +443,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
             return
         }
 
-        val player = playerList[
-            questionIndex % playerList.size
-        ]
+        val player = playerList[questionIndex % playerList.size]
 
         if (answered) {
             gameAnswers = gameAnswers + (
@@ -477,16 +484,25 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
     }
 
     BackHandler {
-        when (screen) {
-            "ИГРА" -> {
+        when {
+            showWheelPicker -> {
+                showWheelPicker = false
+                showWheelPrompt = true
+            }
+
+            showWheelPrompt -> {
+                showWheelPrompt = false
+            }
+
+            screen == "ИГРА" -> {
                 showExitDialog = true
             }
 
-            "КОЛЕСО ФОРТУНЫ" -> {
+            screen == "КОЛЕСО ФОРТУНЫ" -> {
                 leaveWheel()
             }
 
-            "ГЛАВНОЕ МЕНЮ" -> {
+            screen == "ГЛАВНОЕ МЕНЮ" -> {
                 showExitDialog = true
             }
 
@@ -522,6 +538,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                         },
                         onWheel = {
                             wheelFromGame = false
+                            returnToWheelPicker = false
                             screen = "КОЛЕСО ФОРТУНЫ"
                         },
                         onSettings = {
@@ -577,7 +594,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                                 }
                         },
                         onStart = {
-                            startGame()
+                            prepareGame()
                         },
                         onBack = {
                             screen = "ГЛАВНОЕ МЕНЮ"
@@ -590,60 +607,75 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                         val current = questionDeck[questionIndex]
                         val playerList = selectedPlayers.toList()
 
-                        val currentPlayer =
-                            playerList[questionIndex % playerList.size]
+                        if (playerList.isNotEmpty()) {
+                            val currentPlayer =
+                                playerList[questionIndex % playerList.size]
 
-                        GameScreen(
-                            question = current.question,
-                            category = current.category,
-                            number = questionIndex + 1,
-                            total = questionDeck.size,
-                            player = currentPlayer,
-                            onAnswer = {
-                                nextQuestion(true)
-                            },
-                            onDrink = {
-                                wheelFromGame = true
-                                screen = "КОЛЕСО ФОРТУНЫ"
-                            }
-                        )
+                            GameScreen(
+                                question = current.question,
+                                category = current.category,
+                                number = questionIndex + 1,
+                                total = questionDeck.size,
+                                player = currentPlayer,
+                                onAnswer = {
+                                    nextQuestion(true)
+                                },
+                                onDrink = {
+                                    if (
+                                        selectedWheel != null &&
+                                        selectedWheel.drinks.isNotEmpty()
+                                    ) {
+                                        wheelFromGame = true
+                                        screen = "КОЛЕСО ФОРТУНЫ"
+                                    } else {
+                                        nextQuestion(false)
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
 
                 "КОЛЕСО ФОРТУНЫ" -> {
-    if (wheelFromGame) {
-        WheelScreen(
-            drinks = wheelDrinks.toList(),
-            onBack = {
-                leaveWheel()
-            },
-            onNext = {
-                completeWheel()
-            }
-        )
-    } else {
-        WheelSettingsScreen(
-            wheels = customWheels.toList(),
-            onAddWheel = { name ->
-                addCustomWheel(name)
-            },
-            onRenameWheel = { id, name ->
-                renameCustomWheel(id, name)
-            },
-            onDeleteWheel = { id ->
-                deleteCustomWheel(id)
-            },
-            onAddDrink = { id, drink ->
-                addDrinkToWheel(id, drink)
-            },
-            onRemoveDrink = { id, index ->
-                removeDrinkFromWheel(id, index)
-            },
-            onBack = {
-                screen = "ГЛАВНОЕ МЕНЮ"
-            }
-        )
-    }
+                    if (wheelFromGame) {
+                        WheelScreen(
+                            drinks = selectedWheel?.drinks ?: emptyList(),
+                            onBack = {
+                                leaveWheel()
+                            },
+                            onNext = {
+                                completeWheel()
+                            }
+                        )
+                    } else {
+                        WheelSettingsScreen(
+                            wheels = customWheels.toList(),
+                            onAddWheel = { name ->
+                                addCustomWheel(name)
+                            },
+                            onRenameWheel = { id, name ->
+                                renameCustomWheel(id, name)
+                            },
+                            onDeleteWheel = { id ->
+                                deleteCustomWheel(id)
+                            },
+                            onAddDrink = { id, drink ->
+                                addDrinkToWheel(id, drink)
+                            },
+                            onRemoveDrink = { id, index ->
+                                removeDrinkFromWheel(id, index)
+                            },
+                            onBack = {
+                                if (returnToWheelPicker) {
+                                    returnToWheelPicker = false
+                                    screen = "НОВАЯ ИГРА"
+                                    showWheelPicker = true
+                                } else {
+                                    screen = "ГЛАВНОЕ МЕНЮ"
+                                }
+                            }
+                        )
+                    }
                 }
 
                 "ИТОГИ" -> {
@@ -666,35 +698,27 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                 "МОИ ВОПРОСЫ" -> {
                     CustomQuestionsScreen(
                         categories = customCategories.toList(),
-
                         onAddCategory = { name, color ->
                             addCustomCategory(name, color)
                         },
-
                         onRenameCategory = { id, name ->
                             renameCustomCategory(id, name)
                         },
-
                         onChangeCategoryColor = { id, color ->
                             changeCustomCategoryColor(id, color)
                         },
-
                         onDeleteCategory = { id ->
                             deleteCustomCategory(id)
                         },
-
                         onAddQuestion = { categoryId, question ->
                             addCustomQuestion(categoryId, question)
                         },
-
                         onEditQuestion = { categoryId, index, question ->
                             editCustomQuestion(categoryId, index, question)
                         },
-
                         onDeleteQuestion = { categoryId, index ->
                             deleteCustomQuestion(categoryId, index)
                         },
-
                         onBack = {
                             screen = "ГЛАВНОЕ МЕНЮ"
                         }
@@ -709,11 +733,130 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                 }
 
                 "НАСТРОЙКИ" -> {
-    PlaceholderScreen(
-        title = "НАСТРОЙКИ",
-        description = "Дополнительные настройки появятся здесь."
-    )
+                    PlaceholderScreen(
+                        title = "НАСТРОЙКИ",
+                        description = "Дополнительные настройки появятся здесь."
+                    )
                 }
+            }
+
+            if (showWheelPrompt) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showWheelPrompt = false
+                        startGameWithoutWheel()
+                    },
+                    title = {
+                        Text("КОЛЕСО ФОРТУНЫ")
+                    },
+                    text = {
+                        Text("Хотели бы добавить колесо фортуны?")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showWheelPrompt = false
+                                showWheelPicker = true
+                            }
+                        ) {
+                            Text("ДА")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                startGameWithoutWheel()
+                            }
+                        ) {
+                            Text("НЕТ")
+                        }
+                    }
+                )
+            }
+
+            if (showWheelPicker) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showWheelPicker = false
+                        showWheelPrompt = true
+                    },
+                    title = {
+                        Text("ВЫБЕРИ КОЛЕСО")
+                    },
+                    text = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 400.dp)
+                        ) {
+                            if (customWheels.isEmpty()) {
+                                Text(
+                                    "У тебя пока нет сохранённых колёс.",
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+
+                            LazyColumn {
+                                items(customWheels) { wheel ->
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
+                                        onClick = {
+                                            startGameWithWheel(wheel.id)
+                                        },
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = Color(0xFF292431)
+                                        )
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp)
+                                        ) {
+                                            Text(
+                                                wheel.name,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                "Напитков: ${wheel.drinks.size}",
+                                                color = Color.LightGray
+                                            )
+
+                                            if (wheel.drinks.isEmpty()) {
+                                                Text(
+                                                    "Добавь напитки в редакторе",
+                                                    color = Color(0xFFFF9B9B)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showWheelPicker = false
+                                returnToWheelPicker = true
+                                wheelFromGame = false
+                                screen = "КОЛЕСО ФОРТУНЫ"
+                            }
+                        ) {
+                            Text("ДОБАВИТЬ НОВОЕ КОЛЕСО")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showWheelPicker = false
+                                showWheelPrompt = true
+                            }
+                        ) {
+                            Text("НАЗАД")
+                        }
+                    }
+                )
             }
 
             if (showExitDialog) {
@@ -734,6 +877,7 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                             onClick = {
                                 showExitDialog = false
                                 wheelFromGame = false
+                                selectedWheelId = null
                                 screen = "ГЛАВНОЕ МЕНЮ"
                             }
                         ) {
@@ -762,9 +906,7 @@ fun PlayersScreen(
     onRemove: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var name by remember {
-        mutableStateOf("")
-    }
+    var name by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -815,9 +957,7 @@ fun PlayersScreen(
                     Text(player, color = Color.White)
 
                     TextButton(
-                        onClick = {
-                            onRemove(player)
-                        }
+                        onClick = { onRemove(player) }
                     ) {
                         Text("УДАЛИТЬ")
                     }
@@ -925,14 +1065,10 @@ fun NewGameScreen(
                     else -> 0
                 }
 
-                Text(
-                    "$count",
-                    color = Color.LightGray
-                )
+                Text("$count", color = Color.LightGray)
             }
         }
 
-        // Пользовательские категории
         if (customCategories.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
 

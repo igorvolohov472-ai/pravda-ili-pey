@@ -1,17 +1,18 @@
-
 package com.example.pravdailipey
 
 import android.os.Bundle
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,6 +29,12 @@ private val BG = Color(0xFF111014)
 private val PURPLE = Color(0xFF9B7BFF)
 private val PANEL = Color(0xFF292431)
 private val WHITE = Color.White
+
+data class PlayerStats(
+    val answers: Int = 0,
+    val drinks: Int = 0,
+    val games: Int = 0
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +59,8 @@ fun GameApp() {
 
     var newPlayer by remember { mutableStateOf("") }
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
+    var showExitDialog by remember { mutableStateOf(false) }
+    var statsRefresh by remember { mutableIntStateOf(0) }
 
     var selectedPlayers by remember { mutableStateOf(setOf<String>()) }
     var questionDeck by remember {
@@ -59,32 +68,96 @@ fun GameApp() {
     }
     var questionIndex by remember { mutableIntStateOf(0) }
     var playerIndex by remember { mutableIntStateOf(0) }
-    var answerCount by remember { mutableIntStateOf(0) }
-    var drinkCount by remember { mutableIntStateOf(0) }
+
+    var gameAnswers by remember { mutableStateOf(mapOf<String, Int>()) }
+    var gameDrinks by remember { mutableStateOf(mapOf<String, Int>()) }
 
     fun savePlayers(updated: List<String>) {
         players = updated
         prefs.edit().putStringSet("players", updated.toSet()).apply()
     }
 
+    fun loadPlayerStats(player: String): PlayerStats {
+        return PlayerStats(
+            answers = prefs.getInt("answers_$player", 0),
+            drinks = prefs.getInt("drinks_$player", 0),
+            games = prefs.getInt("games_$player", 0)
+        )
+    }
+
+    val savedStats = remember(players, statsRefresh) {
+        players.associateWith { loadPlayerStats(it) }
+    }
+
     fun startGame() {
         questionDeck = Questions.relationships.shuffled()
         questionIndex = 0
         playerIndex = 0
-        answerCount = 0
-        drinkCount = 0
+        gameAnswers = selectedPlayers.associateWith { 0 }
+        gameDrinks = selectedPlayers.associateWith { 0 }
         screen = "ИГРА"
     }
 
-    fun nextQuestion(answered: Boolean) {
-        if (answered) {
-            answerCount++
-        } else {
-            drinkCount++
+    fun finishGame(
+        answers: Map<String, Int>,
+        drinks: Map<String, Int>
+    ) {
+        val editor = prefs.edit()
+
+        selectedPlayers.forEach { player ->
+            val old = loadPlayerStats(player)
+
+            editor.putInt(
+                "answers_$player",
+                old.answers + (answers[player] ?: 0)
+            )
+            editor.putInt(
+                "drinks_$player",
+                old.drinks + (drinks[player] ?: 0)
+            )
+            editor.putInt(
+                "games_$player",
+                old.games + 1
+            )
         }
 
-        questionIndex++
-        playerIndex = (playerIndex + 1) % selectedPlayers.size
+        editor.apply()
+        gameAnswers = answers
+        gameDrinks = drinks
+        statsRefresh++
+        screen = "ИТОГИ"
+    }
+
+    fun nextQuestion(answered: Boolean) {
+        val currentPlayer = selectedPlayers.toList()[playerIndex]
+
+        val updatedAnswers = gameAnswers.toMutableMap()
+        val updatedDrinks = gameDrinks.toMutableMap()
+
+        if (answered) {
+            updatedAnswers[currentPlayer] =
+                (updatedAnswers[currentPlayer] ?: 0) + 1
+        } else {
+            updatedDrinks[currentPlayer] =
+                (updatedDrinks[currentPlayer] ?: 0) + 1
+        }
+
+        if (questionIndex + 1 >= questionDeck.size) {
+            finishGame(updatedAnswers, updatedDrinks)
+        } else {
+            gameAnswers = updatedAnswers
+            gameDrinks = updatedDrinks
+            questionIndex++
+            playerIndex = (playerIndex + 1) % selectedPlayers.size
+        }
+    }
+
+    BackHandler(enabled = screen != "ГЛАВНОЕ МЕНЮ") {
+        if (screen == "ИГРА") {
+            showExitDialog = true
+        } else {
+            screen = "ГЛАВНОЕ МЕНЮ"
+        }
     }
 
     MaterialTheme {
@@ -100,10 +173,10 @@ fun GameApp() {
                 if (screen != "ГЛАВНОЕ МЕНЮ") {
                     TextButton(
                         onClick = {
-                            screen = if (screen == "ИТОГИ") {
-                                "ГЛАВНОЕ МЕНЮ"
+                            if (screen == "ИГРА") {
+                                showExitDialog = true
                             } else {
-                                "НОВАЯ ИГРА"
+                                screen = "ГЛАВНОЕ МЕНЮ"
                             }
                         }
                     ) {
@@ -171,23 +244,23 @@ fun GameApp() {
                                 onAnswer = { nextQuestion(true) },
                                 onDrink = { nextQuestion(false) }
                             )
-                        } else {
-                            screen = "ИТОГИ"
                         }
                     }
 
                     "ИТОГИ" -> {
                         ResultsScreen(
-                            answerCount = answerCount,
-                            drinkCount = drinkCount,
+                            answers = gameAnswers,
+                            drinks = gameDrinks,
                             onHome = { screen = "ГЛАВНОЕ МЕНЮ" }
                         )
                     }
 
-                    "СТАТИСТИКА" -> PlaceholderScreen(
-                        "СТАТИСТИКА",
-                        "Здесь будет статистика игроков и итоги партий."
-                    )
+                    "СТАТИСТИКА" -> {
+                        StatsScreen(
+                            players = players,
+                            stats = savedStats
+                        )
+                    }
 
                     "МОИ ВОПРОСЫ" -> PlaceholderScreen(
                         "МОИ ВОПРОСЫ",
@@ -209,6 +282,39 @@ fun GameApp() {
                         "Здесь появятся настройки приложения."
                     )
                 }
+            }
+
+            if (showExitDialog) {
+                AlertDialog(
+                    onDismissRequest = { showExitDialog = false },
+                    containerColor = PANEL,
+                    title = {
+                        Text("ЗАКОНЧИТЬ ИГРУ?", color = WHITE)
+                    },
+                    text = {
+                        Text(
+                            "Текущая партия будет прервана. Её результаты не сохранятся.",
+                            color = Color.LightGray
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showExitDialog = false
+                                screen = "ГЛАВНОЕ МЕНЮ"
+                            }
+                        ) {
+                            Text("ВЫЙТИ", color = PURPLE)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { showExitDialog = false }
+                        ) {
+                            Text("ПРОДОЛЖИТЬ", color = WHITE)
+                        }
+                    }
+                )
             }
         }
     }
@@ -623,15 +729,31 @@ fun GameScreen(
 
 @Composable
 fun ResultsScreen(
-    answerCount: Int,
-    drinkCount: Int,
+    answers: Map<String, Int>,
+    drinks: Map<String, Int>,
     onHome: () -> Unit
 ) {
+    val maxAnswers = answers.values.maxOrNull() ?: 0
+    val maxDrinks = drinks.values.maxOrNull() ?: 0
+
+    val honestWinners = answers
+        .filterValues { it == maxAnswers }
+        .keys
+        .joinToString(", ")
+
+    val drinkWinners = drinks
+        .filterValues { it == maxDrinks }
+        .keys
+        .joinToString(", ")
+
     Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(Modifier.height(20.dp))
+
         Text(
             "ПАРТИЯ ЗАВЕРШЕНА!",
             color = PURPLE,
@@ -639,23 +761,54 @@ fun ResultsScreen(
             fontWeight = FontWeight.Black
         )
 
+        Spacer(Modifier.height(25.dp))
+
+        Text("🏆 САМЫЙ ЧЕСТНЫЙ", color = PURPLE, fontSize = 19.sp)
+        Text(
+            honestWinners.ifEmpty { "Нет данных" },
+            color = WHITE,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text("Ответов: $maxAnswers", color = Color.LightGray)
+
+        Spacer(Modifier.height(25.dp))
+
+        Text("🍻 САМЫЙ ПЬЯНЫЙ", color = PURPLE, fontSize = 19.sp)
+        Text(
+            drinkWinners.ifEmpty { "Нет данных" },
+            color = WHITE,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text("Нажатий «ПЕЙ!»: $maxDrinks", color = Color.LightGray)
+
+        Spacer(Modifier.height(25.dp))
+
+        Text(
+            "СТАТИСТИКА ПАРТИИ",
+            color = WHITE,
+            fontWeight = FontWeight.Bold
+        )
+
+        answers.keys.forEach { player ->
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(PANEL, RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(player, color = WHITE)
+                Text(
+                    "Ответы: ${answers[player] ?: 0}  •  ПЕЙ: ${drinks[player] ?: 0}",
+                    color = Color.LightGray
+                )
+            }
+        }
+
         Spacer(Modifier.height(30.dp))
-
-        Text(
-            "ОТВЕТОВ: $answerCount",
-            color = WHITE,
-            fontSize = 20.sp
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        Text(
-            "НАЖАТИЙ «ПЕЙ!»: $drinkCount",
-            color = WHITE,
-            fontSize = 20.sp
-        )
-
-        Spacer(Modifier.height(35.dp))
 
         Button(
             onClick = onHome,
@@ -664,6 +817,64 @@ fun ResultsScreen(
             )
         ) {
             Text("В ГЛАВНОЕ МЕНЮ", color = WHITE)
+        }
+    }
+}
+
+@Composable
+fun StatsScreen(
+    players: List<String>,
+    stats: Map<String, PlayerStats>
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            "СТАТИСТИКА ИГРОКОВ",
+            color = PURPLE,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(15.dp))
+
+        if (players.isEmpty()) {
+            Text("Пока нет игроков.", color = Color.LightGray)
+        } else {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(players) { player ->
+                    val data = stats[player] ?: PlayerStats()
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(PANEL, RoundedCornerShape(14.dp))
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            player,
+                            color = WHITE,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.height(8.dp))
+
+                        Text(
+                            "Сыграно партий: ${data.games}",
+                            color = Color.LightGray
+                        )
+                        Text(
+                            "Ответов: ${data.answers}",
+                            color = Color.LightGray
+                        )
+                        Text(
+                            "Нажатий «ПЕЙ!»: ${data.drinks}",
+                            color = Color.LightGray
+                        )
+                    }
+                }
+            }
         }
     }
 }

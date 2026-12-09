@@ -1,3 +1,4 @@
+
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
@@ -63,26 +64,15 @@ fun MainMenu(
                 Alignment.CenterVertically
             )
         ) {
-            // ЗАГОЛОВОК
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "ПРАВДА",
-                    color = PURPLE,
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.Black,
-                    textAlign = TextAlign.Center
-                )
-
-                Text(
-                    text = "ИЛИ ПЕЙ!",
-                    color = Color.White,
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.Black,
-                    textAlign = TextAlign.Center
-                )
-            }
+            // ЛОГОТИП
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "ПРАВДА ИЛИ ПЕЙ!",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(125.dp),
+                contentScale = ContentScale.Fit
+            )
 
             // ПЕРВЫЙ РЯД
             Row(

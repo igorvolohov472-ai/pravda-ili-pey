@@ -152,7 +152,7 @@ fun MainMenu(
     }
 }
 
-// КНОПКИ С ИЗОБРАЖЕНИЯМИ
+// КНОПКИ С ИЗОБРАЖЕНИЯМИ 10:7
 
 @Composable
 private fun MenuImageButton(
@@ -163,18 +163,19 @@ private fun MenuImageButton(
     onClick: () -> Unit
 ) {
     Box(
-        modifier = modifier
-            .height(height)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            ),
+        modifier = modifier.height(height),
         contentAlignment = Alignment.Center
     ) {
         Image(
             painter = painterResource(id = image),
             contentDescription = description,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .clickable(
+                    role = Role.Button,
+                    onClick = onClick
+                ),
             contentScale = ContentScale.Fit
         )
     }

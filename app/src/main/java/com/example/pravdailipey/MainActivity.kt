@@ -74,8 +74,14 @@ fun GameApp() {
     }
 
     var questionIndex by remember { mutableIntStateOf(0) }
-    var gameAnswers by remember { mutableIntStateOf(0) }
-    var gameDrinks by remember { mutableIntStateOf(0) }
+
+var gameAnswers by remember {
+    mutableStateOf<Map<String, Int>>(emptyMap())
+}
+
+var gameDrinks by remember {
+    mutableStateOf<Map<String, Int>>(emptyMap())
+}
 
     var savedStats by remember {
         mutableStateOf<Map<String, PlayerStats>>(emptyMap())

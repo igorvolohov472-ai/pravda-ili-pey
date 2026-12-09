@@ -95,7 +95,9 @@ fun GameScreen(
     total: Int,
     player: String,
     onAnswer: () -> Unit,
-    onDrink: () -> Unit
+    onDrink: () -> Unit,
+    isCustomQuestion: Boolean = false,
+    textColor: Color = Color.White
 ) {
     Column(
         modifier = Modifier
@@ -138,7 +140,7 @@ fun GameScreen(
             ) {
                 Text(
                     text = category,
-                    color = PURPLE,
+                    color = if (isCustomQuestion) textColor else PURPLE,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -147,7 +149,7 @@ fun GameScreen(
 
                 Text(
                     text = question.text,
-                    color = Color.White,
+                    color = if (isCustomQuestion) textColor else Color.White,
                     fontSize = 23.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,

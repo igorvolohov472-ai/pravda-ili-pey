@@ -64,13 +64,94 @@ fun GameApp() {
         }
     }
 
-    val wheelDrinks = remember {
-        mutableStateListOf<String>().apply {
-            addAll(
-                prefs.getStringSet("wheel_drinks", emptySet()) ?: emptySet()
+    val customWheels = remember {
+    mutableStateListOf<CustomWheel>().apply {
+        addAll(CustomWheelStorage.load(context))
+    }
+}
+
+fun saveCustomWheels() {
+    CustomWheelStorage.save(context, customWheels.toList())
+}
+
+fun addCustomWheel(name: String) {
+    val cleanName = name.trim()
+
+    if (
+        cleanName.isNotBlank() &&
+        customWheels.none {
+            it.name.equals(cleanName, ignoreCase = true)
+        }
+    ) {
+        customWheels.add(
+            CustomWheel(name = cleanName)
+        )
+        saveCustomWheels()
+    }
+}
+
+fun renameCustomWheel(id: String, name: String) {
+    val cleanName = name.trim()
+    val index = customWheels.indexOfFirst { it.id == id }
+
+    if (
+        index >= 0 &&
+        cleanName.isNotBlank() &&
+        customWheels.none {
+            it.id != id &&
+                it.name.equals(cleanName, ignoreCase = true)
+        }
+    ) {
+        customWheels[index] =
+            customWheels[index].copy(name = cleanName)
+
+        saveCustomWheels()
+    }
+}
+
+fun deleteCustomWheel(id: String) {
+    customWheels.removeAll { it.id == id }
+    saveCustomWheels()
+}
+
+fun addDrinkToWheel(id: String, drink: String) {
+    val index = customWheels.indexOfFirst { it.id == id }
+    val cleanDrink = drink.trim()
+
+    if (index >= 0 && cleanDrink.isNotBlank()) {
+        val wheel = customWheels[index]
+
+        if (
+            wheel.drinks.size < 30 &&
+            wheel.drinks.none {
+                it.equals(cleanDrink, ignoreCase = true)
+            }
+        ) {
+            customWheels[index] = wheel.copy(
+                drinks = wheel.drinks + cleanDrink
             )
+            saveCustomWheels()
         }
     }
+}
+
+fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
+    val index = customWheels.indexOfFirst { it.id == id }
+
+    if (index >= 0) {
+        val wheel = customWheels[index]
+
+        if (drinkIndex in wheel.drinks.indices) {
+            val updated = wheel.drinks.toMutableList()
+            updated.removeAt(drinkIndex)
+
+            customWheels[index] = wheel.copy(
+                drinks = updated
+            )
+            saveCustomWheels()
+        }
+    }
+}
 
     // Загружаем собственные категории и вопросы
     val customCategories = remember {

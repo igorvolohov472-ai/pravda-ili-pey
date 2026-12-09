@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -48,6 +47,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GameApp() {
     val context = LocalContext.current
+
     val prefs = remember {
         context.getSharedPreferences("pip_players", Context.MODE_PRIVATE)
     }
@@ -73,21 +73,25 @@ fun GameApp() {
         mutableStateOf(listOf<GameRoundQuestion>())
     }
 
-    var questionIndex by remember { mutableIntStateOf(0) }
+    var questionIndex by remember {
+        mutableIntStateOf(0)
+    }
 
-var gameAnswers by remember {
-    mutableStateOf<Map<String, Int>>(emptyMap())
-}
+    var gameAnswers by remember {
+        mutableStateOf<Map<String, Int>>(emptyMap())
+    }
 
-var gameDrinks by remember {
-    mutableStateOf<Map<String, Int>>(emptyMap())
-}
+    var gameDrinks by remember {
+        mutableStateOf<Map<String, Int>>(emptyMap())
+    }
 
     var savedStats by remember {
         mutableStateOf<Map<String, PlayerStats>>(emptyMap())
     }
 
-    var showExitDialog by remember { mutableStateOf(false) }
+    var showExitDialog by remember {
+        mutableStateOf(false)
+    }
 
     fun savePlayers() {
         prefs.edit()
@@ -100,79 +104,67 @@ var gameDrinks by remember {
 
         if ("❤️ ОТНОШЕНИЯ" in selectedCategories) {
             Questions.relationships.forEach {
-                deck.add(GameRoundQuestion(it, "❤️ ОТНОШЕНИЯ"))
+                deck.add(
+                    GameRoundQuestion(it, "❤️ ОТНОШЕНИЯ")
+                )
             }
         }
 
         if ("🤫 СЕКРЕТЫ" in selectedCategories) {
             Questions.secrets.forEach {
-                deck.add(GameRoundQuestion(it, "🤫 СЕКРЕТЫ"))
+                deck.add(
+                    GameRoundQuestion(it, "🤫 СЕКРЕТЫ")
+                )
             }
         }
 
-        if (deck.isEmpty() || selectedPlayers.size < 2) return
+        if (deck.isEmpty() || selectedPlayers.size < 2) {
+            return
+        }
 
         questionDeck = deck.shuffled()
-questionIndex = 0
+        questionIndex = 0
 
-gameAnswers = selectedPlayers.associateWith { 0 }
-gameDrinks = selectedPlayers.associateWith { 0 }
+        gameAnswers = selectedPlayers.associateWith { 0 }
+        gameDrinks = selectedPlayers.associateWith { 0 }
 
-screen = "ИГРА"
+        screen = "ИГРА"
     }
 
     fun finishGame() {
-    selectedPlayers.forEach { player ->
-        val old = savedStats[player] ?: PlayerStats()
+        selectedPlayers.forEach { player ->
+            val old = savedStats[player] ?: PlayerStats()
 
-        savedStats = savedStats + (
-            player to old.copy(
-                answers = old.answers + (gameAnswers[player] ?: 0),
-                drinks = old.drinks + (gameDrinks[player] ?: 0),
-                games = old.games + 1
+            savedStats = savedStats + (
+                player to old.copy(
+                    answers = old.answers + (gameAnswers[player] ?: 0),
+                    drinks = old.drinks + (gameDrinks[player] ?: 0),
+                    games = old.games + 1
+                )
             )
-        )
-    }
+        }
 
-    screen = "ИТОГИ"
+        screen = "ИТОГИ"
     }
 
     fun nextQuestion(answered: Boolean) {
-    val player = selectedPlayers.toList()[
-        questionIndex % selectedPlayers.size
-    ]
+        val playerList = selectedPlayers.toList()
 
-    if (answered) {
-        gameAnswers = gameAnswers + (
-            player to ((gameAnswers[player] ?: 0) + 1)
-        )
-    } else {
-        gameDrinks = gameDrinks + (
-            player to ((gameDrinks[player] ?: 0) + 1)
-        )
-    }
+        if (playerList.isEmpty() || questionDeck.isEmpty()) {
+            return
+        }
 
-    if (questionIndex + 1 >= questionDeck.size) {
-        finishGame()
-    } else {
-        questionIndex++
-    }
-    }
-        val player = selectedPlayers.toList()[
-            questionIndex % selectedPlayers.size
+        val player = playerList[
+            questionIndex % playerList.size
         ]
 
-        val old = savedStats[player] ?: PlayerStats()
-
         if (answered) {
-            gameAnswers++
-            savedStats = savedStats + (
-                player to old.copy(answers = old.answers + 1)
+            gameAnswers = gameAnswers + (
+                player to ((gameAnswers[player] ?: 0) + 1)
             )
         } else {
-            gameDrinks++
-            savedStats = savedStats + (
-                player to old.copy(drinks = old.drinks + 1)
+            gameDrinks = gameDrinks + (
+                player to ((gameDrinks[player] ?: 0) + 1)
             )
         }
 
@@ -241,8 +233,7 @@ screen = "ИГРА"
                         },
                         onRemove = { name ->
                             players.remove(name)
-                            selectedPlayers =
-                                selectedPlayers - name
+                            selectedPlayers = selectedPlayers - name
                             savePlayers()
                         },
                         onBack = {
@@ -285,6 +276,7 @@ screen = "ИГРА"
                     if (questionDeck.isNotEmpty()) {
                         val current = questionDeck[questionIndex]
                         val playerList = selectedPlayers.toList()
+
                         val currentPlayer =
                             playerList[questionIndex % playerList.size]
 
@@ -305,13 +297,13 @@ screen = "ИГРА"
                 }
 
                 "ИТОГИ" -> {
-    ResultsScreen(
-        answers = gameAnswers,
-        drinks = gameDrinks,
-        onHome = {
-            screen = "ГЛАВНОЕ МЕНЮ"
-        }
-    )
+                    ResultsScreen(
+                        answers = gameAnswers,
+                        drinks = gameDrinks,
+                        onHome = {
+                            screen = "ГЛАВНОЕ МЕНЮ"
+                        }
+                    )
                 }
 
                 "СТАТИСТИКА" -> {
@@ -359,7 +351,9 @@ screen = "ИГРА"
                         Text("Выйти из игры?")
                     },
                     text = {
-                        Text("Ты действительно хочешь вернуться в главное меню?")
+                        Text(
+                            "Ты действительно хочешь вернуться в главное меню?"
+                        )
                     },
                     confirmButton = {
                         TextButton(
@@ -393,7 +387,9 @@ fun PlayersScreen(
     onRemove: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    var name by remember { mutableStateOf("") }
+    var name by remember {
+        mutableStateOf("")
+    }
 
     Column(
         modifier = Modifier
@@ -444,7 +440,9 @@ fun PlayersScreen(
                     Text(player, color = Color.White)
 
                     TextButton(
-                        onClick = { onRemove(player) }
+                        onClick = {
+                            onRemove(player)
+                        }
                     ) {
                         Text("УДАЛИТЬ")
                     }
@@ -486,7 +484,10 @@ fun NewGameScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        Text("ВЫБЕРИ ИГРОКОВ", color = Color(0xFF9B7BFF))
+        Text(
+            "ВЫБЕРИ ИГРОКОВ",
+            color = Color(0xFF9B7BFF)
+        )
 
         LazyColumn(
             modifier = Modifier.weight(1f)
@@ -504,6 +505,7 @@ fun NewGameScreen(
                             onTogglePlayer(player)
                         }
                     )
+
                     Text(player, color = Color.White)
                 }
             }
@@ -513,7 +515,10 @@ fun NewGameScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        Text("ВЫБЕРИ КАТЕГОРИИ", color = Color(0xFF9B7BFF))
+        Text(
+            "ВЫБЕРИ КАТЕГОРИИ",
+            color = Color(0xFF9B7BFF)
+        )
 
         GAME_CATEGORIES.forEach { category ->
             Row(
@@ -539,7 +544,10 @@ fun NewGameScreen(
                     else -> 0
                 }
 
-                Text("$count", color = Color.LightGray)
+                Text(
+                    "$count",
+                    color = Color.LightGray
+                )
             }
         }
 

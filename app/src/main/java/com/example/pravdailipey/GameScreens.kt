@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
@@ -52,12 +51,16 @@ fun MainMenu(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 30.dp,
+                    bottom = 16.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             // ЗАГОЛОВОК
-
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -79,7 +82,6 @@ fun MainMenu(
             }
 
             // ПЕРВЫЙ РЯД
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -104,7 +106,6 @@ fun MainMenu(
             }
 
             // ВТОРОЙ РЯД
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -129,7 +130,6 @@ fun MainMenu(
             }
 
             // ТРЕТИЙ РЯД
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -154,7 +154,6 @@ fun MainMenu(
             }
 
             // НАСТРОЙКИ
-
             MenuImageButton(
                 image = R.drawable.settings,
                 description = "Настройки",

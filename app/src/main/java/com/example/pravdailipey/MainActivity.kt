@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import android.os.Bundle
@@ -612,15 +611,39 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                 }
 
                 "КОЛЕСО ФОРТУНЫ" -> {
-                    WheelScreen(
-                        drinks = wheelDrinks.toList(),
-                        onBack = {
-                            leaveWheel()
-                        },
-                        onNext = {
-                            completeWheel()
-                        }
-                    )
+    if (wheelFromGame) {
+        WheelScreen(
+            drinks = wheelDrinks.toList(),
+            onBack = {
+                leaveWheel()
+            },
+            onNext = {
+                completeWheel()
+            }
+        )
+    } else {
+        WheelSettingsScreen(
+            wheels = customWheels.toList(),
+            onAddWheel = { name ->
+                addCustomWheel(name)
+            },
+            onRenameWheel = { id, name ->
+                renameCustomWheel(id, name)
+            },
+            onDeleteWheel = { id ->
+                deleteCustomWheel(id)
+            },
+            onAddDrink = { id, drink ->
+                addDrinkToWheel(id, drink)
+            },
+            onRemoveDrink = { id, index ->
+                removeDrinkFromWheel(id, index)
+            },
+            onBack = {
+                screen = "ГЛАВНОЕ МЕНЮ"
+            }
+        )
+    }
                 }
 
                 "ИТОГИ" -> {
@@ -686,30 +709,10 @@ fun removeDrinkFromWheel(id: String, drinkIndex: Int) {
                 }
 
                 "НАСТРОЙКИ" -> {
-                    WheelSettingsScreen(
-                        drinks = wheelDrinks.toList(),
-                        onAdd = { drink ->
-                            if (
-                                drink.isNotBlank() &&
-                                wheelDrinks.size < 30 &&
-                                wheelDrinks.none {
-                                    it.equals(drink.trim(), ignoreCase = true)
-                                }
-                            ) {
-                                wheelDrinks.add(drink.trim())
-                                saveWheelDrinks()
-                            }
-                        },
-                        onRemove = { index ->
-                            if (index in wheelDrinks.indices) {
-                                wheelDrinks.removeAt(index)
-                                saveWheelDrinks()
-                            }
-                        },
-                        onBack = {
-                            screen = "ГЛАВНОЕ МЕНЮ"
-                        }
-                    )
+    PlaceholderScreen(
+        title = "НАСТРОЙКИ",
+        description = "Дополнительные настройки появятся здесь."
+    )
                 }
             }
 

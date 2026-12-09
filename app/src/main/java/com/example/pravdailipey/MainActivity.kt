@@ -5,7 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,88 +17,166 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            GameApp()
-        }
+        setContent { GameApp() }
     }
 }
 
+val bg = Color(0xFF111014)
+val purple = Color(0xFF9B7BFF)
+val panel = Color(0xFF292431)
+
 @Composable
 fun GameApp() {
-    var screen by remember { mutableStateOf("menu") }
+    val context = LocalContext.current
+    val prefs = remember {
+        context.getSharedPreferences("pip_players", Context.MODE_PRIVATE)
+    }
 
-    val background = Color(0xFF111014)
-    val purple = Color(0xFF9B7BFF)
+    var players by remember {
+        mutableStateOf(
+            prefs.getStringSet("players", setOf())?.toList()?.sorted()
+                ?: emptyList()
+        )
+    }
+
+    var newPlayer by remember { mutableStateOf("") }
+
+    fun savePlayers(list: List<String>) {
+        players = list
+        prefs.edit().putStringSet("players", list.toSet()).apply()
+    }
 
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = background
+            color = bg
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                    .padding(22.dp)
             ) {
                 Text(
-                    text = "ПРАВДА ИЛИ ПЕЙ!",
+                    "ПРАВДА ИЛИ ПЕЙ!",
                     color = Color.White,
-                    fontSize = 30.sp,
+                    fontSize = 27.sp,
                     fontWeight = FontWeight.Black
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
                 Text(
-                    text = "ПИП",
+                    "МОИ ИГРОКИ",
                     color = purple,
-                    fontSize = 22.sp
+                    fontSize = 20.sp,
+                    modifier = Modifier.padding(top = 24.dp)
                 )
 
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(Modifier.height(20.dp))
 
-                if (screen == "menu") {
-                    listOf(
-                        "НОВАЯ ИГРА",
-                        "СТАТИСТИКА",
-                        "МОИ ИГРОКИ",
-                        "МОИ ВОПРОСЫ",
-                        "ПРАВИЛА ИГРЫ",
-                        "КОЛЕСО ФОРТУНЫ",
-                        "НАСТРОЙКИ"
-                    ).forEach { item ->
-                        Button(
-                            onClick = { screen = item },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF292431)
-                            ),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Text(item, color = Color.White)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BasicTextField(
+                        value = newPlayer,
+                        onValueChange = { newPlayer = it },
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(panel, RoundedCornerShape(12.dp))
+                            .padding(16.dp),
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            color = Color.White,
+                            fontSize = 16.sp
+                        ),
+                        decorationBox = { inner ->
+                            Box {
+                                if (newPlayer.isEmpty()) {
+                                    Text(
+                                        "Имя игрока",
+                                        color = Color.Gray
+                                    )
+                                }
+                                inner()
+                            }
                         }
-                    }
-                } else {
-                    Text(
-                        text = screen,
-                        color = purple,
-                        fontSize = 24.sp
                     )
 
-                    Spacer(modifier = Modifier.height(25.dp))
+                    Spacer(Modifier.width(8.dp))
 
-                    Button(onClick = { screen = "menu" }) {
-                        Text("НАЗАД")
+                    Button(
+                        onClick = {
+                            val name = newPlayer.trim()
+                            if (name.isNotEmpty() &&
+                                name !in players &&
+                                players.size < 20
+                            ) {
+                                savePlayers(players + name)
+                                newPlayer = ""
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = purple
+                        )
+                    ) {
+                        Text("+")
                     }
                 }
+
+                Spacer(Modifier.height(20.dp))
+
+                Text(
+                    "Игроки: ${players.size}/20",
+                    color = Color.LightGray
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    itemsIndexed(players) { index, player ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    panel,
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "${index + 1}. $player",
+                                color = Color.White,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 17.sp
+                            )
+
+                            TextButton(
+                                onClick = {
+                                    savePlayers(
+                                        players.filter { it != player }
+                                    )
+                                }
+                            ) {
+                                Text("УДАЛИТЬ", color = Color(0xFFFF6B81))
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Text(
+                    "Игроки сохраняются автоматически",
+                    color = Color.Gray,
+                    fontSize = 12.sp
+                )
             }
         }
     }

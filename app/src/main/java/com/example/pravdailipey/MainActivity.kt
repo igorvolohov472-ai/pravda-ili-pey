@@ -113,10 +113,12 @@ var gameDrinks by remember {
         if (deck.isEmpty() || selectedPlayers.size < 2) return
 
         questionDeck = deck.shuffled()
-        questionIndex = 0
-        gameAnswers = 0
-        gameDrinks = 0
-        screen = "ИГРА"
+questionIndex = 0
+
+gameAnswers = selectedPlayers.associateWith { 0 }
+gameDrinks = selectedPlayers.associateWith { 0 }
+
+screen = "ИГРА"
     }
 
     fun finishGame() {

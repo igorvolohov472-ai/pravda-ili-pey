@@ -170,8 +170,8 @@ private fun MenuImageButton(
             painter = painterResource(id = image),
             contentDescription = description,
             modifier = Modifier
-                .fillMaxWidth(20f)
-                .fillMaxHeight(20f)
+                .fillMaxWidth(2000f)
+                .fillMaxHeight(2000f)
                 .clickable(
                     role = Role.Button,
                     onClick = onClick

@@ -16,12 +16,23 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun WheelSettingsScreen(
-    drinks: List<String>,
-    onAdd: (String) -> Unit,
-    onRemove: (Int) -> Unit,
+    wheels: List<CustomWheel>,
+    onAddWheel: (String) -> Unit,
+    onRenameWheel: (String, String) -> Unit,
+    onDeleteWheel: (String) -> Unit,
+    onAddDrink: (String, String) -> Unit,
+    onRemoveDrink: (String, Int) -> Unit,
     onBack: () -> Unit
 ) {
+    var newWheelName by remember { mutableStateOf("") }
     var newDrink by remember { mutableStateOf("") }
+    var editingWheelId by remember { mutableStateOf<String?>(null) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameValue by remember { mutableStateOf("") }
+
+    val editingWheel = wheels.find {
+        it.id == editingWheelId
+    }
 
     Column(
         modifier = Modifier
@@ -30,100 +41,278 @@ fun WheelSettingsScreen(
             .padding(20.dp)
     ) {
         Text(
-            "НАСТРОЙКА КОЛЕСА",
+            "КОЛЁСА ФОРТУНЫ",
             color = Color.White,
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
 
-        Text(
-            "Добавляй напитки, которые будут выпадать на колесе.",
-            color = Color.LightGray
-        )
+        if (editingWheel == null) {
 
-        Spacer(Modifier.height(20.dp))
+            Text(
+                "СОЗДАТЬ НОВОЕ КОЛЕСО",
+                color = Color(0xFF9B7BFF),
+                fontWeight = FontWeight.Bold
+            )
 
-        OutlinedTextField(
-            value = newDrink,
-            onValueChange = { newDrink = it },
-            label = { Text("Название напитка") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+            Spacer(Modifier.height(8.dp))
 
-        Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = newWheelName,
+                onValueChange = { newWheelName = it },
+                label = { Text("Название колеса") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        Button(
-            onClick = {
-                val drink = newDrink.trim()
-                if (drink.isNotBlank()) {
-                    onAdd(drink)
-                    newDrink = ""
-                }
-            },
-            enabled = newDrink.isNotBlank(),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("ДОБАВИТЬ НАПИТОК")
-        }
+            Button(
+                onClick = {
+                    val name = newWheelName.trim()
+                    if (name.isNotBlank()) {
+                        onAddWheel(name)
+                        newWheelName = ""
+                    }
+                },
+                enabled = newWheelName.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("СОЗДАТЬ КОЛЕСО")
+            }
 
-        Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(20.dp))
 
-        Text(
-            "МОИ НАПИТКИ: ${drinks.size}",
-            color = Color(0xFF9B7BFF),
-            fontWeight = FontWeight.Bold
-        )
+            Text(
+                "СОХРАНЁННЫЕ КОЛЁСА: ${wheels.size}",
+                color = Color(0xFF9B7BFF),
+                fontWeight = FontWeight.Bold
+            )
 
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-        LazyColumn(
-            modifier = Modifier.weight(1f)
-        ) {
-            itemsIndexed(drinks) { index, drink ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp)
-                        .background(
-                            Color(0xFF292431),
-                            shape = MaterialTheme.shapes.medium
-                        )
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        drink,
-                        color = Color.White,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    TextButton(
-                        onClick = { onRemove(index) }
+            LazyColumn(
+                modifier = Modifier.weight(1f)
+            ) {
+                itemsIndexed(wheels) { _, wheel ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                            .background(
+                                Color(0xFF292431),
+                                MaterialTheme.shapes.medium
+                            )
+                            .padding(12.dp)
                     ) {
                         Text(
-                            "УДАЛИТЬ",
-                            color = Color(0xFFFF6B6B)
+                            wheel.name,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp
                         )
+
+                        Text(
+                            "Напитков: ${wheel.drinks.size}",
+                            color = Color.LightGray
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    editingWheelId = wheel.id
+                                }
+                            ) {
+                                Text("РЕДАКТИРОВАТЬ")
+                            }
+
+                            TextButton(
+                                onClick = {
+                                    onRenameWheel(wheel.id, wheel.name)
+                                    renameValue = wheel.name
+                                    editingWheelId = "rename:${wheel.id}"
+                                    showRenameDialog = true
+                                }
+                            ) {
+                                Text("ПЕРЕИМЕНОВАТЬ")
+                            }
+
+                            TextButton(
+                                onClick = {
+                                    onDeleteWheel(wheel.id)
+                                }
+                            ) {
+                                Text(
+                                    "УДАЛИТЬ",
+                                    color = Color(0xFFFF6B6B)
+                                )
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        if (drinks.isEmpty()) {
+            if (wheels.isEmpty()) {
+                Text(
+                    "Пока колёс нет. Создай своё первое колесо!",
+                    color = Color.LightGray
+                )
+            }
+
+        } else {
+
             Text(
-                "Пока напитков нет. Добавь хотя бы один вариант.",
-                color = Color.LightGray
+                editingWheel.name,
+                color = Color(0xFF9B7BFF),
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
             )
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = newDrink,
+                onValueChange = { newDrink = it },
+                label = { Text("Название напитка") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Button(
+                onClick = {
+                    val drink = newDrink.trim()
+                    if (drink.isNotBlank()) {
+                        onAddDrink(editingWheel.id, drink)
+                        newDrink = ""
+                    }
+                },
+                enabled = newDrink.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("ДОБАВИТЬ НАПИТОК")
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                "НАПИТКИ: ${editingWheel.drinks.size}",
+                color = Color(0xFF9B7BFF),
+                fontWeight = FontWeight.Bold
+            )
+
+            LazyColumn(
+                modifier = Modifier.weight(1f)
+            ) {
+                itemsIndexed(editingWheel.drinks) { index, drink ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 5.dp)
+                            .background(
+                                Color(0xFF292431),
+                                MaterialTheme.shapes.medium
+                            )
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            drink,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        TextButton(
+                            onClick = {
+                                onRemoveDrink(editingWheel.id, index)
+                            }
+                        ) {
+                            Text(
+                                "УДАЛИТЬ",
+                                color = Color(0xFFFF6B6B)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (editingWheel.drinks.isEmpty()) {
+                Text(
+                    "Добавь хотя бы один напиток.",
+                    color = Color.LightGray
+                )
+            }
+
+            Button(
+                onClick = {
+                    editingWheelId = null
+                    newDrink = ""
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("СОХРАНИТЬ И НАЗАД")
+            }
         }
 
-        Button(
+        Spacer(Modifier.height(8.dp))
+
+        TextButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("СОХРАНИТЬ И НАЗАД")
+            Text("В ГЛАВНОЕ МЕНЮ")
         }
+    }
+
+    if (showRenameDialog) {
+        val wheelId = editingWheelId?.removePrefix("rename:")
+
+        AlertDialog(
+            onDismissRequest = {
+                showRenameDialog = false
+                editingWheelId = null
+            },
+            title = {
+                Text("ПЕРЕИМЕНОВАТЬ КОЛЕСО")
+            },
+            text = {
+                OutlinedTextField(
+                    value = renameValue,
+                    onValueChange = { renameValue = it },
+                    label = { Text("Новое название") }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (!wheelId.isNullOrBlank() &&
+                            renameValue.isNotBlank()
+                        ) {
+                            onRenameWheel(
+                                wheelId,
+                                renameValue.trim()
+                            )
+                        }
+
+                        showRenameDialog = false
+                        editingWheelId = null
+                    }
+                ) {
+                    Text("СОХРАНИТЬ")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showRenameDialog = false
+                        editingWheelId = null
+                    }
+                ) {
+                    Text("ОТМЕНА")
+                }
+            }
+        )
     }
 }

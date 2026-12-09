@@ -152,7 +152,7 @@ fun MainMenu(
     }
 }
 
-// КНОПКИ С ИЗОБРАЖЕНИЯМИ 10:7
+// КНОПКИ С УВЕЛИЧЕННЫМИ ИЗОБРАЖЕНИЯМИ
 
 @Composable
 private fun MenuImageButton(
@@ -170,13 +170,13 @@ private fun MenuImageButton(
             painter = painterResource(id = image),
             contentDescription = description,
             modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
+                .fillMaxWidth(1.15f)
+                .fillMaxHeight(1.15f)
                 .clickable(
                     role = Role.Button,
                     onClick = onClick
                 ),
-            contentScale = ContentScale.Fit
+            contentScale = ContentScale.FillBounds
         )
     }
 }

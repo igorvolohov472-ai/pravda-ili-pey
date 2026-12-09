@@ -140,17 +140,18 @@ fun MainMenu(
     }
 }
 
-@
+// КНОПКИ С ИЗОБРАЖЕНИЯМИ
+
 @Composable
 private fun MenuImageButton(
     image: Int,
     description: String,
+    modifier: Modifier = Modifier.height(86.dp),
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(86.dp)
             .clickable(
                 role = Role.Button,
                 onClick = onClick
@@ -161,7 +162,7 @@ private fun MenuImageButton(
             painter = painterResource(id = image),
             contentDescription = description,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds
+            contentScale = ContentScale.Fit
         )
     }
 }

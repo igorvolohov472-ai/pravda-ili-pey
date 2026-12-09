@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,9 +53,38 @@ fun GameApp() {
     var newPlayer by remember { mutableStateOf("") }
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
 
+    var selectedPlayers by remember { mutableStateOf(setOf<String>()) }
+    var questionDeck by remember {
+        mutableStateOf(emptyList<GameQuestion>())
+    }
+    var questionIndex by remember { mutableIntStateOf(0) }
+    var playerIndex by remember { mutableIntStateOf(0) }
+    var answerCount by remember { mutableIntStateOf(0) }
+    var drinkCount by remember { mutableIntStateOf(0) }
+
     fun savePlayers(updated: List<String>) {
         players = updated
         prefs.edit().putStringSet("players", updated.toSet()).apply()
+    }
+
+    fun startGame() {
+        questionDeck = Questions.relationships.shuffled()
+        questionIndex = 0
+        playerIndex = 0
+        answerCount = 0
+        drinkCount = 0
+        screen = "ИГРА"
+    }
+
+    fun nextQuestion(answered: Boolean) {
+        if (answered) {
+            answerCount++
+        } else {
+            drinkCount++
+        }
+
+        questionIndex++
+        playerIndex = (playerIndex + 1) % selectedPlayers.size
     }
 
     MaterialTheme {
@@ -68,7 +99,13 @@ fun GameApp() {
             ) {
                 if (screen != "ГЛАВНОЕ МЕНЮ") {
                     TextButton(
-                        onClick = { screen = "ГЛАВНОЕ МЕНЮ" }
+                        onClick = {
+                            screen = if (screen == "ИТОГИ") {
+                                "ГЛАВНОЕ МЕНЮ"
+                            } else {
+                                "НОВАЯ ИГРА"
+                            }
+                        }
                     ) {
                         Text("← НАЗАД", color = PURPLE)
                     }
@@ -76,9 +113,12 @@ fun GameApp() {
 
                 when (screen) {
                     "ГЛАВНОЕ МЕНЮ" -> {
-                        MainMenu(
-                            onOpen = { screen = it }
-                        )
+                        MainMenu(onOpen = {
+                            if (it == "НОВАЯ ИГРА") {
+                                selectedPlayers = emptySet()
+                            }
+                            screen = it
+                        })
                     }
 
                     "МОИ ИГРОКИ" -> {
@@ -104,46 +144,70 @@ fun GameApp() {
                     }
 
                     "НОВАЯ ИГРА" -> {
-                        PlaceholderScreen(
-                            "НОВАЯ ИГРА",
-                            "Здесь появится настройка партии, выбор игроков и категорий."
+                        NewGameScreen(
+                            players = players,
+                            selectedPlayers = selectedPlayers,
+                            onToggle = { player ->
+                                selectedPlayers =
+                                    if (player in selectedPlayers) {
+                                        selectedPlayers - player
+                                    } else if (selectedPlayers.size < 20) {
+                                        selectedPlayers + player
+                                    } else {
+                                        selectedPlayers
+                                    }
+                            },
+                            onStart = { startGame() }
                         )
                     }
 
-                    "СТАТИСТИКА" -> {
-                        PlaceholderScreen(
-                            "СТАТИСТИКА",
-                            "Здесь будет статистика игроков и итоги партий."
+                    "ИГРА" -> {
+                        if (questionIndex < questionDeck.size) {
+                            GameScreen(
+                                question = questionDeck[questionIndex],
+                                number = questionIndex + 1,
+                                total = questionDeck.size,
+                                player = selectedPlayers.toList()[playerIndex],
+                                onAnswer = { nextQuestion(true) },
+                                onDrink = { nextQuestion(false) }
+                            )
+                        } else {
+                            screen = "ИТОГИ"
+                        }
+                    }
+
+                    "ИТОГИ" -> {
+                        ResultsScreen(
+                            answerCount = answerCount,
+                            drinkCount = drinkCount,
+                            onHome = { screen = "ГЛАВНОЕ МЕНЮ" }
                         )
                     }
 
-                    "МОИ ВОПРОСЫ" -> {
-                        PlaceholderScreen(
-                            "МОИ ВОПРОСЫ",
-                            "Здесь появится редактор собственных вопросов."
-                        )
-                    }
+                    "СТАТИСТИКА" -> PlaceholderScreen(
+                        "СТАТИСТИКА",
+                        "Здесь будет статистика игроков и итоги партий."
+                    )
 
-                    "ПРАВИЛА ИГРЫ" -> {
-                        PlaceholderScreen(
-                            "ПРАВИЛА ИГРЫ",
-                            "Здесь будут правила игры."
-                        )
-                    }
+                    "МОИ ВОПРОСЫ" -> PlaceholderScreen(
+                        "МОИ ВОПРОСЫ",
+                        "Здесь появится редактор собственных вопросов."
+                    )
 
-                    "КОЛЕСО ФОРТУНЫ" -> {
-                        PlaceholderScreen(
-                            "КОЛЕСО ФОРТУНЫ",
-                            "Здесь будет колесо с редактируемыми секторами."
-                        )
-                    }
+                    "ПРАВИЛА ИГРЫ" -> PlaceholderScreen(
+                        "ПРАВИЛА ИГРЫ",
+                        "Здесь будут правила игры."
+                    )
 
-                    "НАСТРОЙКИ" -> {
-                        PlaceholderScreen(
-                            "НАСТРОЙКИ",
-                            "Здесь появятся настройки приложения."
-                        )
-                    }
+                    "КОЛЕСО ФОРТУНЫ" -> PlaceholderScreen(
+                        "КОЛЕСО ФОРТУНЫ",
+                        "Здесь будет колесо с редактируемыми секторами."
+                    )
+
+                    "НАСТРОЙКИ" -> PlaceholderScreen(
+                        "НАСТРОЙКИ",
+                        "Здесь появятся настройки приложения."
+                    )
                 }
             }
         }
@@ -172,11 +236,7 @@ fun MainMenu(onOpen: (String) -> Unit) {
             fontWeight = FontWeight.Black
         )
 
-        Text(
-            "П И П",
-            color = Color.LightGray,
-            fontSize = 15.sp
-        )
+        Text("П И П", color = Color.LightGray, fontSize = 15.sp)
 
         Spacer(Modifier.height(38.dp))
 
@@ -338,6 +398,273 @@ fun PlayersScreen(
             color = Color.Gray,
             fontSize = 12.sp
         )
+    }
+}
+
+@Composable
+fun NewGameScreen(
+    players: List<String>,
+    selectedPlayers: Set<String>,
+    onToggle: (String) -> Unit,
+    onStart: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Text(
+            "НОВАЯ ИГРА",
+            color = PURPLE,
+            fontSize = 27.sp,
+            fontWeight = FontWeight.Black
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            "ВЫБЕРИ ИГРОКОВ",
+            color = WHITE,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            "Выбрано: ${selectedPlayers.size}/20",
+            color = Color.Gray
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        if (players.isEmpty()) {
+            Text(
+                "У тебя пока нет игроков. Добавь минимум двух в разделе «МОИ ИГРОКИ».",
+                color = Color.LightGray
+            )
+        } else {
+            players.forEach { player ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 5.dp)
+                        .background(PANEL, RoundedCornerShape(12.dp))
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = player in selectedPlayers,
+                        onCheckedChange = { onToggle(player) },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = PURPLE
+                        )
+                    )
+                    Text(player, color = WHITE)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(25.dp))
+
+        Text(
+            "КАТЕГОРИЯ",
+            color = WHITE,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(PANEL, RoundedCornerShape(14.dp))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "❤️ ОТНОШЕНИЯ",
+                color = PURPLE,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.weight(1f))
+            Text("50 вопросов", color = Color.LightGray)
+        }
+
+        Spacer(Modifier.height(25.dp))
+
+        Button(
+            onClick = onStart,
+            enabled = selectedPlayers.size >= 2,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PURPLE,
+                disabledContainerColor = PANEL
+            ),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text(
+                "НАЧАТЬ ИГРУ",
+                color = WHITE,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (selectedPlayers.size < 2) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Для начала игры выбери минимум двух игроков",
+                color = Color.Gray,
+                fontSize = 12.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun GameScreen(
+    question: GameQuestion,
+    number: Int,
+    total: Int,
+    player: String,
+    onAnswer: () -> Unit,
+    onDrink: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            "❤️ ОТНОШЕНИЯ",
+            color = PURPLE,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            "ВОПРОС $number ИЗ $total",
+            color = Color.Gray,
+            fontSize = 13.sp
+        )
+
+        Spacer(Modifier.height(30.dp))
+
+        Text(
+            "СЕЙЧАС ХОДИТ",
+            color = Color.Gray,
+            fontSize = 12.sp
+        )
+
+        Text(
+            player,
+            color = WHITE,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(35.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(PANEL, RoundedCornerShape(22.dp))
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                question.text,
+                color = WHITE,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Spacer(Modifier.height(35.dp))
+
+        Button(
+            onClick = onAnswer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PURPLE
+            ),
+            shape = RoundedCornerShape(15.dp)
+        ) {
+            Text(
+                "ОТВЕТИТЬ",
+                color = WHITE,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onDrink,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            shape = RoundedCornerShape(15.dp)
+        ) {
+            Text(
+                "ПЕЙ!",
+                color = PURPLE,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+fun ResultsScreen(
+    answerCount: Int,
+    drinkCount: Int,
+    onHome: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            "ПАРТИЯ ЗАВЕРШЕНА!",
+            color = PURPLE,
+            fontSize = 27.sp,
+            fontWeight = FontWeight.Black
+        )
+
+        Spacer(Modifier.height(30.dp))
+
+        Text(
+            "ОТВЕТОВ: $answerCount",
+            color = WHITE,
+            fontSize = 20.sp
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            "НАЖАТИЙ «ПЕЙ!»: $drinkCount",
+            color = WHITE,
+            fontSize = 20.sp
+        )
+
+        Spacer(Modifier.height(35.dp))
+
+        Button(
+            onClick = onHome,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PURPLE
+            )
+        ) {
+            Text("В ГЛАВНОЕ МЕНЮ", color = WHITE)
+        }
     }
 }
 

@@ -174,8 +174,8 @@ private fun MenuImageButton(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .graphicsLayer {
-                    scaleX = 2f
-                    scaleY = 2f
+                    scaleX = 1.5f
+                    scaleY = 1.5f
                 }
                 .clickable(
                     role = Role.Button,

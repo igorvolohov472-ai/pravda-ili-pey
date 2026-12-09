@@ -1,3 +1,4 @@
+
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
@@ -51,10 +52,12 @@ fun MainMenu(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceAround
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // ЗАГОЛОВОК
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -75,79 +78,82 @@ fun MainMenu(
                 )
             }
 
-            Column(
+            // ПЕРВЫЙ РЯД
+
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    MenuImageButton(
-                        image = R.drawable.game,
-                        description = "Новая игра",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onNewGame
-                    )
+                MenuImageButton(
+                    image = R.drawable.game,
+                    description = "Новая игра",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onNewGame
+                )
 
-                    MenuImageButton(
-                        image = R.drawable.players,
-                        description = "Игроки",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onPlayers
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    MenuImageButton(
-                        image = R.drawable.questions,
-                        description = "Мои вопросы",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onQuestions
-                    )
-
-                    MenuImageButton(
-                        image = R.drawable.wheel,
-                        description = "Колесо фортуны",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onWheel
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    MenuImageButton(
-                        image = R.drawable.statistics,
-                        description = "Статистика",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onStats
-                    )
-
-                    MenuImageButton(
-                        image = R.drawable.rules,
-                        description = "Правила игры",
-                        modifier = Modifier.weight(1f),
-                        height = buttonHeight,
-                        imageScale = 1.5f,
-                        onClick = onRules
-                    )
-                }
+                MenuImageButton(
+                    image = R.drawable.players,
+                    description = "Игроки",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onPlayers
+                )
             }
+
+            // ВТОРОЙ РЯД
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MenuImageButton(
+                    image = R.drawable.questions,
+                    description = "Мои вопросы",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onQuestions
+                )
+
+                MenuImageButton(
+                    image = R.drawable.wheel,
+                    description = "Колесо фортуны",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onWheel
+                )
+            }
+
+            // ТРЕТИЙ РЯД
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MenuImageButton(
+                    image = R.drawable.statistics,
+                    description = "Статистика",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onStats
+                )
+
+                MenuImageButton(
+                    image = R.drawable.rules,
+                    description = "Правила игры",
+                    modifier = Modifier.weight(1f),
+                    height = buttonHeight,
+                    imageScale = 1.5f,
+                    onClick = onRules
+                )
+            }
+
+            // НАСТРОЙКИ
 
             MenuImageButton(
                 image = R.drawable.settings,

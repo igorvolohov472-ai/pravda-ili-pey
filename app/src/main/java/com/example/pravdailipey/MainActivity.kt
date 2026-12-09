@@ -1,3 +1,4 @@
+
 package com.example.pravdailipey
 
 import android.os.Bundle
@@ -32,7 +33,12 @@ data class GameRoundQuestion(
 
 private val GAME_CATEGORIES = listOf(
     "❤️ ОТНОШЕНИЯ",
-    "🤫 СЕКРЕТЫ"
+    "🤫 СЕКРЕТЫ",
+    "👥 ДРУЗЬЯ",
+    "🔞 ПОШЛЫЕ 18+",
+    "🔥 ЖЁСТКИЕ",
+    "😂 СМЕШНЫЕ",
+    "☠️ ПОЛНЫЙ ПИЗДЕЦ"
 )
 
 class MainActivity : ComponentActivity() {
@@ -104,17 +110,43 @@ fun GameApp() {
 
         if ("❤️ ОТНОШЕНИЯ" in selectedCategories) {
             Questions.relationships.forEach {
-                deck.add(
-                    GameRoundQuestion(it, "❤️ ОТНОШЕНИЯ")
-                )
+                deck.add(GameRoundQuestion(it, "❤️ ОТНОШЕНИЯ"))
             }
         }
 
         if ("🤫 СЕКРЕТЫ" in selectedCategories) {
             Questions.secrets.forEach {
-                deck.add(
-                    GameRoundQuestion(it, "🤫 СЕКРЕТЫ")
-                )
+                deck.add(GameRoundQuestion(it, "🤫 СЕКРЕТЫ"))
+            }
+        }
+
+        if ("👥 ДРУЗЬЯ" in selectedCategories) {
+            Questions.friends.forEach {
+                deck.add(GameRoundQuestion(it, "👥 ДРУЗЬЯ"))
+            }
+        }
+
+        if ("🔞 ПОШЛЫЕ 18+" in selectedCategories) {
+            Questions.spicy.forEach {
+                deck.add(GameRoundQuestion(it, "🔞 ПОШЛЫЕ 18+"))
+            }
+        }
+
+        if ("🔥 ЖЁСТКИЕ" in selectedCategories) {
+            Questions.hard.forEach {
+                deck.add(GameRoundQuestion(it, "🔥 ЖЁСТКИЕ"))
+            }
+        }
+
+        if ("😂 СМЕШНЫЕ" in selectedCategories) {
+            Questions.funny.forEach {
+                deck.add(GameRoundQuestion(it, "😂 СМЕШНЫЕ"))
+            }
+        }
+
+        if ("☠️ ПОЛНЫЙ ПИЗДЕЦ" in selectedCategories) {
+            Questions.fullPizdec.forEach {
+                deck.add(GameRoundQuestion(it, "☠️ ПОЛНЫЙ ПИЗДЕЦ"))
             }
         }
 
@@ -541,6 +573,11 @@ fun NewGameScreen(
                 val count = when (category) {
                     "❤️ ОТНОШЕНИЯ" -> Questions.relationships.size
                     "🤫 СЕКРЕТЫ" -> Questions.secrets.size
+                    "👥 ДРУЗЬЯ" -> Questions.friends.size
+                    "🔞 ПОШЛЫЕ 18+" -> Questions.spicy.size
+                    "🔥 ЖЁСТКИЕ" -> Questions.hard.size
+                    "😂 СМЕШНЫЕ" -> Questions.funny.size
+                    "☠️ ПОЛНЫЙ ПИЗДЕЦ" -> Questions.fullPizdec.size
                     else -> 0
                 }
 

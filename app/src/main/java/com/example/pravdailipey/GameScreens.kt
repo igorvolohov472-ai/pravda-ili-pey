@@ -103,7 +103,7 @@ fun MainMenu(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     MenuImageButton(
-                        image = R.drawable.question,
+                        image = R.drawable.questions,
                         description = "Мои вопросы",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,

@@ -75,6 +75,10 @@ fun GameApp() {
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
     var newPlayer by remember { mutableStateOf("") }
 
+    var wheelFromGame by remember {
+        mutableStateOf(false)
+    }
+
     var selectedPlayers by remember {
         mutableStateOf(setOf<String>())
     }
@@ -221,13 +225,44 @@ fun GameApp() {
         }
     }
 
-    BackHandler {
-        if (screen == "ИГРА") {
-            showExitDialog = true
-        } else if (screen == "ГЛАВНОЕ МЕНЮ") {
-            showExitDialog = true
+    fun leaveWheel() {
+        if (wheelFromGame) {
+            screen = "ИГРА"
         } else {
             screen = "ГЛАВНОЕ МЕНЮ"
+        }
+    }
+
+    fun completeWheel() {
+        if (wheelFromGame) {
+            wheelFromGame = false
+            nextQuestion(false)
+
+            if (screen != "ИТОГИ") {
+                screen = "ИГРА"
+            }
+        } else {
+            screen = "ГЛАВНОЕ МЕНЮ"
+        }
+    }
+
+    BackHandler {
+        when (screen) {
+            "ИГРА" -> {
+                showExitDialog = true
+            }
+
+            "КОЛЕСО ФОРТУНЫ" -> {
+                leaveWheel()
+            }
+
+            "ГЛАВНОЕ МЕНЮ" -> {
+                showExitDialog = true
+            }
+
+            else -> {
+                screen = "ГЛАВНОЕ МЕНЮ"
+            }
         }
     }
 
@@ -256,6 +291,7 @@ fun GameApp() {
                             screen = "ПРАВИЛА ИГРЫ"
                         },
                         onWheel = {
+                            wheelFromGame = false
                             screen = "КОЛЕСО ФОРТУНЫ"
                         },
                         onSettings = {
@@ -336,10 +372,23 @@ fun GameApp() {
                                 nextQuestion(true)
                             },
                             onDrink = {
-                                nextQuestion(false)
+                                wheelFromGame = true
+                                screen = "КОЛЕСО ФОРТУНЫ"
                             }
                         )
                     }
+                }
+
+                "КОЛЕСО ФОРТУНЫ" -> {
+                    WheelScreen(
+                        drinks = wheelDrinks.toList(),
+                        onBack = {
+                            leaveWheel()
+                        },
+                        onNext = {
+                            completeWheel()
+                        }
+                    )
                 }
 
                 "ИТОГИ" -> {
@@ -370,13 +419,6 @@ fun GameApp() {
                     PlaceholderScreen(
                         title = "ПРАВИЛА ИГРЫ",
                         description = "Правила игры появятся здесь."
-                    )
-                }
-
-                "КОЛЕСО ФОРТУНЫ" -> {
-                    PlaceholderScreen(
-                        title = "КОЛЕСО ФОРТУНЫ",
-                        description = "Здесь будет колесо фортуны."
                     )
                 }
 
@@ -425,6 +467,7 @@ fun GameApp() {
                         TextButton(
                             onClick = {
                                 showExitDialog = false
+                                wheelFromGame = false
                                 screen = "ГЛАВНОЕ МЕНЮ"
                             }
                         ) {

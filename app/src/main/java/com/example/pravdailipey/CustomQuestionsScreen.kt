@@ -39,11 +39,8 @@ fun CustomQuestionsScreen(
     categories: List<CustomCategory>,
     onAddCategory: (String, Long) -> Unit,
     onRenameCategory: (String, String) -> Unit,
+    onChangeCategoryColor: (String, Long) -> Unit,
     onDeleteCategory: (String) -> Unit,
-    onAddQuestion: (String, String) -> Unit,
-    onEditQuestion: (String, Int, String) -> Unit,
-    onDeleteQuestion: (String, Int) -> Unit,
-    onBack: () -> Unit
 ) {
     var expandedCategory by remember {
         mutableStateOf<String?>(null)

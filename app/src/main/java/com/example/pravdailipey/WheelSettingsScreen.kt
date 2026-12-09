@@ -14,6 +14,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val WheelFieldColors
+    @Composable get() = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = Color.White,
+        unfocusedTextColor = Color.White,
+        disabledTextColor = Color.Gray,
+        cursorColor = Color(0xFF9B7BFF),
+        focusedBorderColor = Color(0xFF9B7BFF),
+        unfocusedBorderColor = Color(0xFF77717F),
+        focusedLabelColor = Color(0xFF9B7BFF),
+        unfocusedLabelColor = Color.LightGray
+    )
+
 @Composable
 fun WheelSettingsScreen(
     wheels: List<CustomWheel>,
@@ -66,6 +78,7 @@ fun WheelSettingsScreen(
                 onValueChange = { newWheelName = it },
                 label = { Text("Название колеса") },
                 singleLine = true,
+                colors = WheelFieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -179,6 +192,7 @@ fun WheelSettingsScreen(
                 onValueChange = { newDrink = it },
                 label = { Text("Название напитка") },
                 singleLine = true,
+                colors = WheelFieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -280,7 +294,8 @@ fun WheelSettingsScreen(
                 OutlinedTextField(
                     value = renameValue,
                     onValueChange = { renameValue = it },
-                    label = { Text("Новое название") }
+                    label = { Text("Новое название") },
+                    colors = WheelFieldColors
                 )
             },
             confirmButton = {

@@ -1,19 +1,23 @@
 
 package com.example.pravdailipey
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -73,27 +77,60 @@ fun MainMenu(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             userScrollEnabled = false
         ) {
-            items(
-                listOf(
-                    "НОВАЯ ИГРА" to onNewGame,
-                    "ИГРОКИ" to onPlayers,
-                    "МОИ ВОПРОСЫ" to onQuestions,
-                    "КОЛЕСО ФОРТУНЫ" to onWheel,
-                    "СТАТИСТИКА" to onStats,
-                    "ПРАВИЛА ИГРЫ" to onRules
+            item {
+                MenuImageButton(
+                    image = R.drawable.game,
+                    description = "Новая игра",
+                    onClick = onNewGame
                 )
-            ) { item ->
-                MenuButton(
-                    title = item.first,
-                    onClick = item.second
+            }
+
+            item {
+                MenuImageButton(
+                    image = R.drawable.players,
+                    description = "Игроки",
+                    onClick = onPlayers
+                )
+            }
+
+            item {
+                MenuImageButton(
+                    image = R.drawable.question,
+                    description = "Мои вопросы",
+                    onClick = onQuestions
+                )
+            }
+
+            item {
+                MenuImageButton(
+                    image = R.drawable.wheel,
+                    description = "Колесо фортуны",
+                    onClick = onWheel
+                )
+            }
+
+            item {
+                MenuImageButton(
+                    image = R.drawable.statistics,
+                    description = "Статистика",
+                    onClick = onStats
+                )
+            }
+
+            item {
+                MenuImageButton(
+                    image = R.drawable.rules,
+                    description = "Правила игры",
+                    onClick = onRules
                 )
             }
 
             item(
                 span = { GridItemSpan(2) }
             ) {
-                MenuButton(
-                    title = "НАСТРОЙКИ",
+                MenuImageButton(
+                    image = R.drawable.settings,
+                    description = "Настройки",
                     onClick = onSettings
                 )
             }
@@ -102,29 +139,23 @@ fun MainMenu(
 }
 
 @Composable
-private fun MenuButton(
-    title: String,
+private fun MenuImageButton(
+    image: Int,
+    description: String,
     onClick: () -> Unit
 ) {
-    Button(
-        onClick = onClick,
+    Image(
+        painter = painterResource(id = image),
+        contentDescription = description,
         modifier = Modifier
             .fillMaxWidth()
-            .height(58.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = CARD
-        ),
-        contentPadding = PaddingValues(horizontal = 6.dp)
-    ) {
-        Text(
-            text = title,
-            color = Color.White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            lineHeight = 17.sp
-        )
-    }
+            .height(86.dp)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            ),
+        contentScale = ContentScale.Fit
+    )
 }
 
 // ИГРОВОЙ ЭКРАН

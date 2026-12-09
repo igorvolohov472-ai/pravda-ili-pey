@@ -7,9 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,7 +41,7 @@ fun MainMenu(
         modifier = Modifier
             .fillMaxSize()
             .background(BG)
-            .padding(20.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -68,72 +65,77 @@ fun MainMenu(
             )
         }
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(28.dp))
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            userScrollEnabled = false
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 MenuImageButton(
                     image = R.drawable.game,
                     description = "Новая игра",
+                    modifier = Modifier.weight(1f),
                     onClick = onNewGame
                 )
-            }
 
-            item {
                 MenuImageButton(
                     image = R.drawable.players,
                     description = "Игроки",
+                    modifier = Modifier.weight(1f),
                     onClick = onPlayers
                 )
             }
 
-            item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 MenuImageButton(
                     image = R.drawable.question,
                     description = "Мои вопросы",
+                    modifier = Modifier.weight(1f),
                     onClick = onQuestions
                 )
-            }
 
-            item {
                 MenuImageButton(
                     image = R.drawable.wheel,
                     description = "Колесо фортуны",
+                    modifier = Modifier.weight(1f),
                     onClick = onWheel
                 )
             }
 
-            item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 MenuImageButton(
                     image = R.drawable.statistics,
                     description = "Статистика",
+                    modifier = Modifier.weight(1f),
                     onClick = onStats
                 )
-            }
 
-            item {
                 MenuImageButton(
                     image = R.drawable.rules,
                     description = "Правила игры",
+                    modifier = Modifier.weight(1f),
                     onClick = onRules
                 )
             }
 
-            item(
-                span = { GridItemSpan(2) }
-            ) {
-                MenuImageButton(
-                    image = R.drawable.settings,
-                    description = "Настройки",
-                    onClick = onSettings
-                )
-            }
+            MenuImageButton(
+                image = R.drawable.settings,
+                description = "Настройки",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp),
+                onClick = onSettings
+            )
         }
     }
 }
@@ -142,19 +144,19 @@ fun MainMenu(
 private fun MenuImageButton(
     image: Int,
     description: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Image(
         painter = painterResource(id = image),
         contentDescription = description,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(86.dp)
+        modifier = modifier
+            .height(100.dp)
             .clickable(
                 role = Role.Button,
                 onClick = onClick
             ),
-        contentScale = ContentScale.Fit
+        contentScale = ContentScale.FillBounds
     )
 }
 

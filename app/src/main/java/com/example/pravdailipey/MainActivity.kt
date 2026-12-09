@@ -64,6 +64,14 @@ fun GameApp() {
         }
     }
 
+    val wheelDrinks = remember {
+        mutableStateListOf<String>().apply {
+            addAll(
+                prefs.getStringSet("wheel_drinks", emptySet()) ?: emptySet()
+            )
+        }
+    }
+
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
     var newPlayer by remember { mutableStateOf("") }
 
@@ -102,6 +110,12 @@ fun GameApp() {
     fun savePlayers() {
         prefs.edit()
             .putStringSet("players", players.toSet())
+            .apply()
+    }
+
+    fun saveWheelDrinks() {
+        prefs.edit()
+            .putStringSet("wheel_drinks", wheelDrinks.toSet())
             .apply()
     }
 
@@ -367,9 +381,29 @@ fun GameApp() {
                 }
 
                 "НАСТРОЙКИ" -> {
-                    PlaceholderScreen(
-                        title = "НАСТРОЙКИ",
-                        description = "Настройки приложения."
+                    WheelSettingsScreen(
+                        drinks = wheelDrinks.toList(),
+                        onAdd = { drink ->
+                            if (
+                                drink.isNotBlank() &&
+                                wheelDrinks.size < 30 &&
+                                wheelDrinks.none {
+                                    it.equals(drink.trim(), ignoreCase = true)
+                                }
+                            ) {
+                                wheelDrinks.add(drink.trim())
+                                saveWheelDrinks()
+                            }
+                        },
+                        onRemove = { index ->
+                            if (index in wheelDrinks.indices) {
+                                wheelDrinks.removeAt(index)
+                                saveWheelDrinks()
+                            }
+                        },
+                        onBack = {
+                            screen = "ГЛАВНОЕ МЕНЮ"
+                        }
                     )
                 }
             }

@@ -22,13 +22,15 @@ fun WheelSettingsScreen(
     onDeleteWheel: (String) -> Unit,
     onAddDrink: (String, String) -> Unit,
     onRemoveDrink: (String, Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    textColor: Color = Color.White
 ) {
     var newWheelName by remember { mutableStateOf("") }
     var newDrink by remember { mutableStateOf("") }
     var editingWheelId by remember { mutableStateOf<String?>(null) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var renameValue by remember { mutableStateOf("") }
+    var renamingWheelId by remember { mutableStateOf<String?>(null) }
 
     val editingWheel = wheels.find {
         it.id == editingWheelId
@@ -107,7 +109,7 @@ fun WheelSettingsScreen(
                     ) {
                         Text(
                             wheel.name,
-                            color = Color.White,
+                            color = textColor,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
@@ -131,9 +133,8 @@ fun WheelSettingsScreen(
 
                             TextButton(
                                 onClick = {
-                                    onRenameWheel(wheel.id, wheel.name)
                                     renameValue = wheel.name
-                                    editingWheelId = "rename:${wheel.id}"
+                                    renamingWheelId = wheel.id
                                     showRenameDialog = true
                                 }
                             ) {
@@ -166,7 +167,7 @@ fun WheelSettingsScreen(
 
             Text(
                 editingWheel.name,
-                color = Color(0xFF9B7BFF),
+                color = textColor,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -220,7 +221,7 @@ fun WheelSettingsScreen(
                     ) {
                         Text(
                             drink,
-                            color = Color.White,
+                            color = textColor,
                             modifier = Modifier.weight(1f)
                         )
 
@@ -267,12 +268,10 @@ fun WheelSettingsScreen(
     }
 
     if (showRenameDialog) {
-        val wheelId = editingWheelId?.removePrefix("rename:")
-
         AlertDialog(
             onDismissRequest = {
                 showRenameDialog = false
-                editingWheelId = null
+                renamingWheelId = null
             },
             title = {
                 Text("ПЕРЕИМЕНОВАТЬ КОЛЕСО")
@@ -287,7 +286,10 @@ fun WheelSettingsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (!wheelId.isNullOrBlank() &&
+                        val wheelId = renamingWheelId
+
+                        if (
+                            !wheelId.isNullOrBlank() &&
                             renameValue.isNotBlank()
                         ) {
                             onRenameWheel(
@@ -297,8 +299,9 @@ fun WheelSettingsScreen(
                         }
 
                         showRenameDialog = false
-                        editingWheelId = null
-                    }
+                        renamingWheelId = null
+                    },
+                    enabled = renameValue.isNotBlank()
                 ) {
                     Text("СОХРАНИТЬ")
                 }
@@ -307,7 +310,7 @@ fun WheelSettingsScreen(
                 TextButton(
                     onClick = {
                         showRenameDialog = false
-                        editingWheelId = null
+                        renamingWheelId = null
                     }
                 ) {
                     Text("ОТМЕНА")

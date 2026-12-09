@@ -122,14 +122,19 @@ screen = "ИГРА"
     }
 
     fun finishGame() {
-        selectedPlayers.forEach { player ->
-            val old = savedStats[player] ?: PlayerStats()
-            savedStats = savedStats + (
-                player to old.copy(games = old.games + 1)
-            )
-        }
+    selectedPlayers.forEach { player ->
+        val old = savedStats[player] ?: PlayerStats()
 
-        screen = "ИТОГИ"
+        savedStats = savedStats + (
+            player to old.copy(
+                answers = old.answers + (gameAnswers[player] ?: 0),
+                drinks = old.drinks + (gameDrinks[player] ?: 0),
+                games = old.games + 1
+            )
+        )
+    }
+
+    screen = "ИТОГИ"
     }
 
     fun nextQuestion(answered: Boolean) {

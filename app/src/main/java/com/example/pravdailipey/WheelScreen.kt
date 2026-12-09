@@ -44,7 +44,8 @@ private val WheelColors = listOf(
 fun WheelScreen(
     drinks: List<String>,
     onBack: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
+    textColor: Color = WheelPurple
 ) {
     val rotation = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -197,8 +198,6 @@ fun WheelScreen(
                             val winnerIndex = Random.nextInt(options.size)
                             val sweep = 360f / options.size
 
-                            // Указатель находится сверху.
-                            // Выбранный сектор доводим до положения под ним.
                             val targetAngle =
                                 360f - (winnerIndex * sweep + sweep / 2f)
 
@@ -256,7 +255,7 @@ fun WheelScreen(
 
                     Text(
                         selectedDrink!!,
-                        color = WheelPurple,
+                        color = textColor,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center

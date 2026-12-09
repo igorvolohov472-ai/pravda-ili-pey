@@ -953,6 +953,17 @@ fun PlayersScreen(
             value = name,
             onValueChange = { name = it },
             label = { Text("Имя игрока") },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                disabledTextColor = Color.Gray,
+                cursorColor = Color(0xFF9B7BFF),
+                focusedBorderColor = Color(0xFF9B7BFF),
+                unfocusedBorderColor = Color(0xFF77717F),
+                focusedLabelColor = Color(0xFF9B7BFF),
+                unfocusedLabelColor = Color.LightGray
+            ),
             modifier = Modifier.fillMaxWidth()
         )
 

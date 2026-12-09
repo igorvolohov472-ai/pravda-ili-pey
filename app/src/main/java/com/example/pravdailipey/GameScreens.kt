@@ -140,24 +140,30 @@ fun MainMenu(
     }
 }
 
+@
 @Composable
 private fun MenuImageButton(
     image: Int,
     description: String,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Image(
-        painter = painterResource(id = image),
-        contentDescription = description,
-        modifier = modifier
-            .height(100.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(86.dp)
             .clickable(
                 role = Role.Button,
                 onClick = onClick
             ),
-        contentScale = ContentScale.FillBounds
-    )
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = image),
+            contentDescription = description,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.FillBounds
+        )
+    }
 }
 
 // ИГРОВОЙ ЭКРАН

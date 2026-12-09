@@ -1,6 +1,8 @@
+
 package com.example.pravdailipey
 
 import android.os.Bundle
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -14,11 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.Context
-import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,10 +28,6 @@ class MainActivity : ComponentActivity() {
         setContent { GameApp() }
     }
 }
-
-val bg = Color(0xFF111014)
-val purple = Color(0xFF9B7BFF)
-val panel = Color(0xFF292431)
 
 @Composable
 fun GameApp() {
@@ -40,17 +38,21 @@ fun GameApp() {
 
     var players by remember {
         mutableStateOf(
-            prefs.getStringSet("players", setOf())?.toList()?.sorted()
-                ?: emptyList()
+            prefs.getStringSet("players", emptySet())
+                ?.toList() ?: emptyList()
         )
     }
 
     var newPlayer by remember { mutableStateOf("") }
 
-    fun savePlayers(list: List<String>) {
-        players = list
-        prefs.edit().putStringSet("players", list.toSet()).apply()
+    fun savePlayers(updated: List<String>) {
+        players = updated
+        prefs.edit().putStringSet("players", updated.toSet()).apply()
     }
+
+    val bg = Color(0xFF111014)
+    val purple = Color(0xFF9B7BFF)
+    val panel = Color(0xFF292431)
 
     MaterialTheme {
         Surface(
@@ -78,9 +80,7 @@ fun GameApp() {
 
                 Spacer(Modifier.height(20.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicTextField(
                         value = newPlayer,
                         onValueChange = { newPlayer = it },
@@ -89,17 +89,14 @@ fun GameApp() {
                             .background(panel, RoundedCornerShape(12.dp))
                             .padding(16.dp),
                         singleLine = true,
-                        textStyle = androidx.compose.ui.text.TextStyle(
+                        textStyle = TextStyle(
                             color = Color.White,
                             fontSize = 16.sp
                         ),
                         decorationBox = { inner ->
                             Box {
                                 if (newPlayer.isEmpty()) {
-                                    Text(
-                                        "Имя игрока",
-                                        color = Color.Gray
-                                    )
+                                    Text("Имя игрока", color = Color.Gray)
                                 }
                                 inner()
                             }
@@ -111,8 +108,9 @@ fun GameApp() {
                     Button(
                         onClick = {
                             val name = newPlayer.trim()
-                            if (name.isNotEmpty() &&
-                                name !in players &&
+                            if (
+                                name.isNotEmpty() &&
+                                !players.contains(name) &&
                                 players.size < 20
                             ) {
                                 savePlayers(players + name)
@@ -164,7 +162,10 @@ fun GameApp() {
                                     )
                                 }
                             ) {
-                                Text("УДАЛИТЬ", color = Color(0xFFFF6B81))
+                                Text(
+                                    "УДАЛИТЬ",
+                                    color = Color(0xFFFF6B81)
+                                )
                             }
                         }
                     }

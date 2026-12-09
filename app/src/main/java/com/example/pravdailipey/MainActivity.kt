@@ -726,10 +726,11 @@ fun GameApp() {
                 }
 
                 "ПРАВИЛА ИГРЫ" -> {
-                    PlaceholderScreen(
-                        title = "ПРАВИЛА ИГРЫ",
-                        description = "Правила игры появятся здесь."
-                    )
+    RulesScreen(
+        onBack = {
+            screen = "ГЛАВНОЕ МЕНЮ"
+        }
+    )
                 }
 
                 "НАСТРОЙКИ" -> {

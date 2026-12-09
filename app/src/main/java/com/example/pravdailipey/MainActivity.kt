@@ -305,13 +305,13 @@ screen = "ИГРА"
                 }
 
                 "ИТОГИ" -> {
-                    ResultsScreen(
-                        answers = gameAnswers,
-                        drinks = gameDrinks,
-                        onHome = {
-                            screen = "ГЛАВНОЕ МЕНЮ"
-                        }
-                    )
+    ResultsScreen(
+        answers = gameAnswers,
+        drinks = gameDrinks,
+        onHome = {
+            screen = "ГЛАВНОЕ МЕНЮ"
+        }
+    )
                 }
 
                 "СТАТИСТИКА" -> {

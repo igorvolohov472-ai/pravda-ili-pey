@@ -1,14 +1,15 @@
-
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,9 +51,9 @@ fun MainMenu(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
+            verticalArrangement = Arrangement.SpaceAround
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -87,6 +88,7 @@ fun MainMenu(
                         description = "Новая игра",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onNewGame
                     )
 
@@ -95,6 +97,7 @@ fun MainMenu(
                         description = "Игроки",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onPlayers
                     )
                 }
@@ -108,6 +111,7 @@ fun MainMenu(
                         description = "Мои вопросы",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onQuestions
                     )
 
@@ -116,6 +120,7 @@ fun MainMenu(
                         description = "Колесо фортуны",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onWheel
                     )
                 }
@@ -129,6 +134,7 @@ fun MainMenu(
                         description = "Статистика",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onStats
                     )
 
@@ -137,6 +143,7 @@ fun MainMenu(
                         description = "Правила игры",
                         modifier = Modifier.weight(1f),
                         height = buttonHeight,
+                        imageScale = 1.5f,
                         onClick = onRules
                     )
                 }
@@ -147,13 +154,14 @@ fun MainMenu(
                 description = "Настройки",
                 modifier = Modifier.fillMaxWidth(),
                 height = settingsHeight,
+                imageScale = 1.15f,
                 onClick = onSettings
             )
         }
     }
 }
 
-// КНОПКИ С УВЕЛИЧЕННЫМИ ИЗОБРАЖЕНИЯМИ
+// КНОПКИ ГЛАВНОГО МЕНЮ
 
 @Composable
 private fun MenuImageButton(
@@ -161,8 +169,11 @@ private fun MenuImageButton(
     description: String,
     modifier: Modifier = Modifier,
     height: Dp = 86.dp,
+    imageScale: Float = 1.5f,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+
     Box(
         modifier = modifier.height(height),
         contentAlignment = Alignment.Center
@@ -174,10 +185,12 @@ private fun MenuImageButton(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .graphicsLayer {
-                    scaleX = 1.5f
-                    scaleY = 1.5f
+                    scaleX = imageScale
+                    scaleY = imageScale
                 }
                 .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
                     role = Role.Button,
                     onClick = onClick
                 ),

@@ -138,6 +138,26 @@ screen = "ИГРА"
     }
 
     fun nextQuestion(answered: Boolean) {
+    val player = selectedPlayers.toList()[
+        questionIndex % selectedPlayers.size
+    ]
+
+    if (answered) {
+        gameAnswers = gameAnswers + (
+            player to ((gameAnswers[player] ?: 0) + 1)
+        )
+    } else {
+        gameDrinks = gameDrinks + (
+            player to ((gameDrinks[player] ?: 0) + 1)
+        )
+    }
+
+    if (questionIndex + 1 >= questionDeck.size) {
+        finishGame()
+    } else {
+        questionIndex++
+    }
+    }
         val player = selectedPlayers.toList()[
             questionIndex % selectedPlayers.size
         ]

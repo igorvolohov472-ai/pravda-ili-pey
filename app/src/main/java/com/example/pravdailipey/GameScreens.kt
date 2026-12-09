@@ -58,7 +58,10 @@ fun MainMenu(
                     bottom = 16.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(
+                6.dp,
+                Alignment.CenterVertically
+            )
         ) {
             // ЗАГОЛОВОК
             Column(
@@ -219,13 +222,13 @@ fun GameScreen(
     textColor: Color = Color.White
 ) {
     Column(
-    modifier = Modifier
-        .fillMaxSize()
-        .padding(horizontal = 20.dp)
-        .padding(top = 20.dp, bottom = 20.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
-) {
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
+            .padding(top = 20.dp, bottom = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
+    ) {
         Text(
             text = "ВОПРОС $number / $total",
             color = LIGHT_PURPLE,

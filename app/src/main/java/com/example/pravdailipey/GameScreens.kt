@@ -219,13 +219,13 @@ fun GameScreen(
     textColor: Color = Color.White
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BG)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+    modifier = Modifier
+        .fillMaxSize()
+        .padding(horizontal = 20.dp)
+        .padding(top = 20.dp, bottom = 20.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
+) {
         Text(
             text = "ВОПРОС $number / $total",
             color = LIGHT_PURPLE,

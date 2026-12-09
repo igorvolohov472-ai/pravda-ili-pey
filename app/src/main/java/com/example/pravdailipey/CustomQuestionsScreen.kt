@@ -44,7 +44,8 @@ fun CustomQuestionsScreen(
     onAddQuestion: (String, String) -> Unit,
     onEditQuestion: (String, Int, String) -> Unit,
     onDeleteQuestion: (String, Int) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    textColor: Color = CustomWhite
 ) {
     var expandedCategory by remember {
         mutableStateOf<String?>(null)
@@ -89,11 +90,6 @@ fun CustomQuestionsScreen(
     val editingCategory = categories.firstOrNull {
         it.id == categoryToRename?.id
     }
-
-    val editingQuestion = categories
-        .firstOrNull { it.id == questionCategory }
-        ?.questions
-        ?.getOrNull(editingQuestionIndex)
 
     Column(
         modifier = Modifier
@@ -202,7 +198,7 @@ fun CustomQuestionsScreen(
                             ) {
                                 Text(
                                     category.name,
-                                    color = CustomWhite,
+                                    color = textColor,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -291,7 +287,7 @@ fun CustomQuestionsScreen(
                                     ) {
                                         Text(
                                             "${index + 1}. $question",
-                                            color = CustomWhite,
+                                            color = textColor,
                                             fontSize = 14.sp
                                         )
 
@@ -346,8 +342,6 @@ fun CustomQuestionsScreen(
             Text("НАЗАД", color = CustomPurple)
         }
     }
-
-    // Создание категории
 
     if (showCategoryDialog) {
         AlertDialog(
@@ -426,8 +420,6 @@ fun CustomQuestionsScreen(
             }
         )
     }
-
-    // Переименование категории
 
     if (categoryToRename != null) {
         AlertDialog(
@@ -518,8 +510,6 @@ fun CustomQuestionsScreen(
         )
     }
 
-    // Удаление категории
-
     if (categoryToDelete != null) {
         AlertDialog(
             onDismissRequest = {
@@ -557,8 +547,6 @@ fun CustomQuestionsScreen(
             }
         )
     }
-
-    // Добавление и изменение вопроса
 
     if (questionCategory != null) {
         AlertDialog(
@@ -626,8 +614,6 @@ fun CustomQuestionsScreen(
             }
         )
     }
-
-    // Удаление вопроса
 
     if (questionToDelete != null) {
         AlertDialog(

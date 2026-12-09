@@ -1,3 +1,4 @@
+
 package com.example.pravdailipey
 
 import android.os.Bundle
@@ -27,7 +28,8 @@ data class PlayerStats(
 
 data class GameRoundQuestion(
     val question: GameQuestion,
-    val category: String
+    val category: String,
+    val isCustom: Boolean = false
 )
 
 private val GAME_CATEGORIES = listOf(
@@ -75,6 +77,12 @@ fun GameApp() {
         }
     }
 
+    var selectedTextColor by remember {
+        mutableLongStateOf(TextColorSettings.load(context))
+    }
+
+    val appTextColor = Color(selectedTextColor)
+
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
 
     var wheelFromGame by remember { mutableStateOf(false) }
@@ -121,6 +129,11 @@ fun GameApp() {
         prefs.edit()
             .putStringSet("players", players.toSet())
             .apply()
+    }
+
+    fun changeTextColor(color: Long) {
+        selectedTextColor = color
+        TextColorSettings.save(context, color)
     }
 
     fun saveCustomWheels() {
@@ -378,11 +391,12 @@ fun GameApp() {
                 category.questions.forEach { questionText ->
                     deck.add(
                         GameRoundQuestion(
-                            GameQuestion(
+                            question = GameQuestion(
                                 id = 100000 + deck.size,
                                 text = questionText
                             ),
-                            category.name
+                            category = category.name,
+                            isCustom = true
                         )
                     )
                 }
@@ -577,6 +591,7 @@ fun GameApp() {
                         selectedPlayers = selectedPlayers,
                         selectedCategories = selectedCategories,
                         customCategories = customCategories.toList(),
+                        textColor = appTextColor,
                         onTogglePlayer = { name ->
                             selectedPlayers =
                                 if (name in selectedPlayers) {
@@ -617,6 +632,8 @@ fun GameApp() {
                                 number = questionIndex + 1,
                                 total = questionDeck.size,
                                 player = currentPlayer,
+                                isCustomQuestion = current.isCustom,
+                                textColor = appTextColor,
                                 onAnswer = {
                                     nextQuestion(true)
                                 },
@@ -645,7 +662,8 @@ fun GameApp() {
                             },
                             onNext = {
                                 completeWheel()
-                            }
+                            },
+                            textColor = appTextColor
                         )
                     } else {
                         WheelSettingsScreen(
@@ -673,7 +691,8 @@ fun GameApp() {
                                 } else {
                                     screen = "ГЛАВНОЕ МЕНЮ"
                                 }
-                            }
+                            },
+                            textColor = appTextColor
                         )
                     }
                 }
@@ -721,22 +740,28 @@ fun GameApp() {
                         },
                         onBack = {
                             screen = "ГЛАВНОЕ МЕНЮ"
-                        }
+                        },
+                        textColor = appTextColor
                     )
                 }
 
                 "ПРАВИЛА ИГРЫ" -> {
-    RulesScreen(
-        onBack = {
-            screen = "ГЛАВНОЕ МЕНЮ"
-        }
-    )
+                    RulesScreen(
+                        onBack = {
+                            screen = "ГЛАВНОЕ МЕНЮ"
+                        }
+                    )
                 }
 
                 "НАСТРОЙКИ" -> {
-                    PlaceholderScreen(
-                        title = "НАСТРОЙКИ",
-                        description = "Дополнительные настройки появятся здесь."
+                    TextColorSettingsScreen(
+                        selectedColor = selectedTextColor,
+                        onColorSelected = { color ->
+                            changeTextColor(color)
+                        },
+                        onBack = {
+                            screen = "ГЛАВНОЕ МЕНЮ"
+                        }
                     )
                 }
             }
@@ -815,7 +840,7 @@ fun GameApp() {
                                         ) {
                                             Text(
                                                 wheel.name,
-                                                color = Color.White,
+                                                color = appTextColor,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
@@ -984,7 +1009,8 @@ fun NewGameScreen(
     onTogglePlayer: (String) -> Unit,
     onToggleCategory: (String) -> Unit,
     onStart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    textColor: Color = Color.White
 ) {
     Column(
         modifier = Modifier
@@ -1097,7 +1123,7 @@ fun NewGameScreen(
 
                     Text(
                         text = category.name,
-                        color = Color(category.color),
+                        color = textColor,
                         modifier = Modifier.weight(1f)
                     )
 

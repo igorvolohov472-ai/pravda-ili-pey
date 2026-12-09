@@ -72,6 +72,13 @@ fun GameApp() {
         }
     }
 
+    // Загружаем собственные категории и вопросы
+    val customCategories = remember {
+        mutableStateListOf<CustomCategory>().apply {
+            addAll(CustomQuestionStorage.load(context))
+        }
+    }
+
     var screen by remember { mutableStateOf("ГЛАВНОЕ МЕНЮ") }
     var newPlayer by remember { mutableStateOf("") }
 
@@ -123,6 +130,132 @@ fun GameApp() {
             .apply()
     }
 
+    // Сохраняем собственные категории и вопросы
+    fun saveCustomCategories() {
+        CustomQuestionStorage.save(
+            context,
+            customCategories.toList()
+        )
+    }
+
+    fun addCustomCategory(name: String, color: Long) {
+        val cleanName = name.trim()
+
+        if (
+            cleanName.isNotBlank() &&
+            customCategories.none {
+                it.name.equals(cleanName, ignoreCase = true)
+            }
+        ) {
+            customCategories.add(
+                CustomCategory(
+                    name = cleanName,
+                    color = color
+                )
+            )
+            saveCustomCategories()
+        }
+    }
+
+    fun renameCustomCategory(id: String, name: String) {
+        val cleanName = name.trim()
+        val index = customCategories.indexOfFirst { it.id == id }
+
+        if (
+            index >= 0 &&
+            cleanName.isNotBlank() &&
+            customCategories.none {
+                it.id != id &&
+                    it.name.equals(cleanName, ignoreCase = true)
+            }
+        ) {
+            customCategories[index] =
+                customCategories[index].copy(name = cleanName)
+            saveCustomCategories()
+        }
+    }
+
+    fun changeCustomCategoryColor(id: String, color: Long) {
+        val index = customCategories.indexOfFirst { it.id == id }
+
+        if (index >= 0) {
+            customCategories[index] =
+                customCategories[index].copy(color = color)
+            saveCustomCategories()
+        }
+    }
+
+    fun deleteCustomCategory(id: String) {
+        customCategories.removeAll { it.id == id }
+        selectedCategories = selectedCategories - "custom:$id"
+        saveCustomCategories()
+    }
+
+    fun addCustomQuestion(categoryId: String, question: String) {
+        val cleanQuestion = question.trim()
+        val index = customCategories.indexOfFirst {
+            it.id == categoryId
+        }
+
+        if (index >= 0 && cleanQuestion.isNotBlank()) {
+            val category = customCategories[index]
+
+            customCategories[index] = category.copy(
+                questions = category.questions + cleanQuestion
+            )
+
+            saveCustomCategories()
+        }
+    }
+
+    fun editCustomQuestion(
+        categoryId: String,
+        questionIndex: Int,
+        question: String
+    ) {
+        val cleanQuestion = question.trim()
+        val categoryPosition = customCategories.indexOfFirst {
+            it.id == categoryId
+        }
+
+        if (categoryPosition >= 0 && cleanQuestion.isNotBlank()) {
+            val category = customCategories[categoryPosition]
+
+            if (questionIndex in category.questions.indices) {
+                val updatedQuestions = category.questions.toMutableList()
+                updatedQuestions[questionIndex] = cleanQuestion
+
+                customCategories[categoryPosition] =
+                    category.copy(questions = updatedQuestions)
+
+                saveCustomCategories()
+            }
+        }
+    }
+
+    fun deleteCustomQuestion(
+        categoryId: String,
+        questionIndex: Int
+    ) {
+        val categoryPosition = customCategories.indexOfFirst {
+            it.id == categoryId
+        }
+
+        if (categoryPosition >= 0) {
+            val category = customCategories[categoryPosition]
+
+            if (questionIndex in category.questions.indices) {
+                val updatedQuestions = category.questions.toMutableList()
+                updatedQuestions.removeAt(questionIndex)
+
+                customCategories[categoryPosition] =
+                    category.copy(questions = updatedQuestions)
+
+                saveCustomCategories()
+            }
+        }
+    }
+
     fun startGame() {
         val deck = mutableListOf<GameRoundQuestion>()
 
@@ -167,6 +300,23 @@ fun GameApp() {
                 deck.add(GameRoundQuestion(it, "☠️ ПОЛНЫЙ ПИЗДЕЦ"))
             }
         }
+
+        // Добавляем выбранные пользовательские категории
+        customCategories
+            .filter { "custom:${it.id}" in selectedCategories }
+            .forEach { category ->
+                category.questions.forEach { questionText ->
+                    deck.add(
+                        GameRoundQuestion(
+                            GameQuestion(
+                                id = 100000 + deck.size,
+                                text = questionText
+                            ),
+                            category.name
+                        )
+                    )
+                }
+            }
 
         if (deck.isEmpty() || selectedPlayers.size < 2) {
             return
@@ -329,6 +479,7 @@ fun GameApp() {
                         players = players.toList(),
                         selectedPlayers = selectedPlayers,
                         selectedCategories = selectedCategories,
+                        customCategories = customCategories.toList(),
                         onTogglePlayer = { name ->
                             selectedPlayers =
                                 if (name in selectedPlayers) {
@@ -409,9 +560,40 @@ fun GameApp() {
                 }
 
                 "МОИ ВОПРОСЫ" -> {
-                    PlaceholderScreen(
-                        title = "МОИ ВОПРОСЫ",
-                        description = "Здесь появится редактор вопросов."
+                    CustomQuestionsScreen(
+                        categories = customCategories.toList(),
+
+                        onAddCategory = { name, color ->
+                            addCustomCategory(name, color)
+                        },
+
+                        onRenameCategory = { id, name ->
+                            renameCustomCategory(id, name)
+                        },
+
+                        onChangeCategoryColor = { id, color ->
+                            changeCustomCategoryColor(id, color)
+                        },
+
+                        onDeleteCategory = { id ->
+                            deleteCustomCategory(id)
+                        },
+
+                        onAddQuestion = { categoryId, question ->
+                            addCustomQuestion(categoryId, question)
+                        },
+
+                        onEditQuestion = { categoryId, index, question ->
+                            editCustomQuestion(categoryId, index, question)
+                        },
+
+                        onDeleteQuestion = { categoryId, index ->
+                            deleteCustomQuestion(categoryId, index)
+                        },
+
+                        onBack = {
+                            screen = "ГЛАВНОЕ МЕНЮ"
+                        }
                     )
                 }
 
@@ -573,6 +755,7 @@ fun NewGameScreen(
     players: List<String>,
     selectedPlayers: Set<String>,
     selectedCategories: Set<String>,
+    customCategories: List<CustomCategory>,
     onTogglePlayer: (String) -> Unit,
     onToggleCategory: (String) -> Unit,
     onStart: () -> Unit,
@@ -662,6 +845,46 @@ fun NewGameScreen(
                     "$count",
                     color = Color.LightGray
                 )
+            }
+        }
+
+        // Пользовательские категории
+        if (customCategories.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+
+            Text(
+                "МОИ КАТЕГОРИИ",
+                color = Color(0xFF9B7BFF),
+                fontWeight = FontWeight.Bold
+            )
+
+            customCategories.forEach { category ->
+                val categoryKey = "custom:${category.id}"
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = categoryKey in selectedCategories,
+                        onCheckedChange = {
+                            onToggleCategory(categoryKey)
+                        }
+                    )
+
+                    Text(
+                        text = category.name,
+                        color = Color(category.color),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Text(
+                        "${category.questions.size}",
+                        color = Color.LightGray
+                    )
+                }
             }
         }
 

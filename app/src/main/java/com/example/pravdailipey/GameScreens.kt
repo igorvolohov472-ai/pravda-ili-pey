@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
@@ -79,13 +80,21 @@ fun MainMenu(
                     "МОИ ВОПРОСЫ" to onQuestions,
                     "КОЛЕСО ФОРТУНЫ" to onWheel,
                     "СТАТИСТИКА" to onStats,
-                    "ПРАВИЛА ИГРЫ" to onRules,
-                    "НАСТРОЙКИ" to onSettings
+                    "ПРАВИЛА ИГРЫ" to onRules
                 )
             ) { item ->
                 MenuButton(
                     title = item.first,
                     onClick = item.second
+                )
+            }
+
+            item(
+                span = { GridItemSpan(2) }
+            ) {
+                MenuButton(
+                    title = "НАСТРОЙКИ",
+                    onClick = onSettings
                 )
             }
         }

@@ -1,3 +1,4 @@
+
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
@@ -27,8 +28,6 @@ private val BG = Color(0xFF111014)
 private val CARD = Color(0xFF292431)
 private val PURPLE = Color(0xFF9B7BFF)
 private val LIGHT_PURPLE = Color(0xFFB69AFF)
-
-// ГЛАВНОЕ МЕНЮ
 
 @Composable
 fun MainMenu(
@@ -154,8 +153,6 @@ fun MainMenu(
     }
 }
 
-// КНОПКИ ГЛАВНОГО МЕНЮ
-
 @Composable
 private fun MenuImageButton(
     image: Int,
@@ -191,8 +188,6 @@ private fun MenuImageButton(
         )
     }
 }
-
-// ИГРОВОЙ ЭКРАН
 
 @Composable
 fun GameScreen(
@@ -302,8 +297,6 @@ fun GameScreen(
         }
     }
 }
-
-// ЭКРАН ИТОГОВ
 
 @Composable
 fun ResultsScreen(
@@ -453,12 +446,11 @@ private fun NominationCard(
     }
 }
 
-// СТАТИСТИКА
-
 @Composable
 fun StatsScreen(
     players: List<String>,
-    stats: Map<String, PlayerStats>
+    stats: Map<String, PlayerStats>,
+    onBack: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -487,7 +479,9 @@ fun StatsScreen(
                 fontSize = 16.sp
             )
         } else {
-            LazyColumn {
+            LazyColumn(
+                modifier = Modifier.weight(1f)
+            ) {
                 items(players) { player ->
                     val playerStats = stats[player] ?: PlayerStats()
 
@@ -530,10 +524,12 @@ fun StatsScreen(
                 }
             }
         }
+
+        Spacer(Modifier.height(12.dp))
+
+        AppBackButton(onClick = onBack)
     }
 }
-
-// ЗАГЛУШКА ДЛЯ НАСТРОЕК
 
 @Composable
 fun PlaceholderScreen(
@@ -566,8 +562,6 @@ fun PlaceholderScreen(
         )
     }
 }
-
-// ПРАВИЛА ИГРЫ
 
 @Composable
 fun RulesScreen(

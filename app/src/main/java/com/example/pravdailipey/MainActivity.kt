@@ -708,10 +708,13 @@ fun GameApp() {
                 }
 
                 "СТАТИСТИКА" -> {
-                    StatsScreen(
-                        players = players.toList(),
-                        stats = savedStats
-                    )
+    StatsScreen(
+        players = players.toList(),
+        stats = savedStats,
+        onBack = {
+            screen = "ГЛАВНОЕ МЕНЮ"
+        }
+    )
                 }
 
                 "МОИ ВОПРОСЫ" -> {

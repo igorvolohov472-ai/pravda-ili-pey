@@ -95,7 +95,12 @@ fun CustomQuestionsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(CustomBG)
-            .padding(16.dp)
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 46.dp,
+                bottom = 16.dp
+            )
     ) {
         Text(
             "МОИ ВОПРОСЫ",
@@ -333,14 +338,7 @@ fun CustomQuestionsScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-        ) {
-            Text("НАЗАД", color = CustomPurple)
-        }
+        AppBackButton(onClick = onBack)
     }
 
     if (showCategoryDialog) {

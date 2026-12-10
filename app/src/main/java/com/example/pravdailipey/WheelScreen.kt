@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import androidx.compose.animation.core.Animatable
@@ -59,7 +58,12 @@ fun WheelScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(WheelBackground)
-            .padding(16.dp),
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 76.dp,
+                bottom = 16.dp
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -91,14 +95,7 @@ fun WheelScreen(
 
             Spacer(Modifier.height(25.dp))
 
-            Button(
-                onClick = onBack,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = WheelPurple
-                )
-            ) {
-                Text("НАЗАД", color = WheelWhite)
-            }
+            AppBackButton(onClick = onBack)
         } else {
             Box(
                 modifier = Modifier
@@ -125,12 +122,17 @@ fun WheelScreen(
                         )
 
                         val middleAngle =
-                            Math.toRadians((-90f + index * sweep + sweep / 2f).toDouble())
+                            Math.toRadians(
+                                (-90f + index * sweep + sweep / 2f).toDouble()
+                            )
 
                         val textRadius = radius * 0.62f
 
-                        val x = center.x + cos(middleAngle).toFloat() * textRadius
-                        val y = center.y + sin(middleAngle).toFloat() * textRadius
+                        val x = center.x +
+                            cos(middleAngle).toFloat() * textRadius
+
+                        val y = center.y +
+                            sin(middleAngle).toFloat() * textRadius
 
                         drawCircle(
                             color = Color.White.copy(alpha = 0.9f),
@@ -175,8 +177,14 @@ fun WheelScreen(
                 ) {
                     val path = Path().apply {
                         moveTo(size.width / 2f, 0f)
-                        lineTo(size.width / 2f - 17.dp.toPx(), 35.dp.toPx())
-                        lineTo(size.width / 2f + 17.dp.toPx(), 35.dp.toPx())
+                        lineTo(
+                            size.width / 2f - 17.dp.toPx(),
+                            35.dp.toPx()
+                        )
+                        lineTo(
+                            size.width / 2f + 17.dp.toPx(),
+                            35.dp.toPx()
+                        )
                         close()
                     }
 
@@ -202,6 +210,7 @@ fun WheelScreen(
                                 360f - (winnerIndex * sweep + sweep / 2f)
 
                             val currentAngle = rotation.value % 360f
+
                             val correction =
                                 (targetAngle - currentAngle + 360f) % 360f
 
@@ -232,7 +241,11 @@ fun WheelScreen(
                     shape = RoundedCornerShape(15.dp)
                 ) {
                     Text(
-                        if (spinning) "КОЛЕСО КРУТИТСЯ..." else "КРУТИТЬ КОЛЕСО",
+                        if (spinning) {
+                            "КОЛЕСО КРУТИТСЯ..."
+                        } else {
+                            "КРУТИТЬ КОЛЕСО"
+                        },
                         color = WheelWhite,
                         fontWeight = FontWeight.Bold
                     )
@@ -241,7 +254,10 @@ fun WheelScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(WheelPanel, RoundedCornerShape(18.dp))
+                        .background(
+                            WheelPanel,
+                            RoundedCornerShape(18.dp)
+                        )
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -284,12 +300,10 @@ fun WheelScreen(
 
             Spacer(Modifier.height(15.dp))
 
-            TextButton(
+            AppBackButton(
                 onClick = onBack,
                 enabled = !spinning
-            ) {
-                Text("НАЗАД", color = Color.LightGray)
-            }
+            )
         }
     }
 }

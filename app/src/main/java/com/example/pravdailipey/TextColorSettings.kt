@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import android.content.Context
@@ -59,7 +58,12 @@ fun TextColorSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF111014))
-            .padding(20.dp)
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 50.dp,
+                bottom = 20.dp
+            )
     ) {
         Text(
             "НАСТРОЙКИ",
@@ -170,16 +174,9 @@ fun TextColorSettingsScreen(
 
         Spacer(Modifier.weight(1f))
 
-        Button(
+        AppBackButton(
             onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF9B7BFF)
-            )
-        ) {
-            Text("СОХРАНИТЬ И НАЗАД")
-        }
+            text = "СОХРАНИТЬ И НАЗАД"
+        )
     }
 }

@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import androidx.compose.foundation.Image
@@ -64,18 +63,16 @@ fun MainMenu(
                 Alignment.CenterVertically
             )
         ) {
-            // ЛОГОТИП
-Image(
-    painter = painterResource(id = R.drawable.logo),
-    contentDescription = "ПРАВДА ИЛИ ПЕЙ!",
-    modifier = Modifier
-        .fillMaxWidth()
-        .height(312.dp)
-        .offset(y = (-12).dp),
-    contentScale = ContentScale.Fit
-)
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "ПРАВДА ИЛИ ПЕЙ!",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(312.dp)
+                    .offset(y = (-12).dp),
+                contentScale = ContentScale.Fit
+            )
 
-            // ПЕРВЫЙ РЯД
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -99,7 +96,6 @@ Image(
                 )
             }
 
-            // ВТОРОЙ РЯД
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -123,7 +119,6 @@ Image(
                 )
             }
 
-            // ТРЕТИЙ РЯД
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -147,7 +142,6 @@ Image(
                 )
             }
 
-            // НАСТРОЙКИ
             MenuImageButton(
                 image = R.drawable.settings,
                 description = "Настройки",
@@ -326,7 +320,12 @@ fun ResultsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BG)
-            .padding(20.dp)
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 50.dp,
+                bottom = 20.dp
+            )
     ) {
         Text(
             text = "ИТОГИ ИГРЫ",
@@ -467,7 +466,12 @@ fun StatsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BG)
-            .padding(20.dp)
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 50.dp,
+                bottom = 20.dp
+            )
     ) {
         Text(
             text = "СТАТИСТИКА",
@@ -610,7 +614,12 @@ fun RulesScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BG)
-            .padding(20.dp)
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 50.dp,
+                bottom = 20.dp
+            )
     ) {
         Text(
             text = "ПРАВИЛА ИГРЫ",
@@ -660,11 +669,6 @@ fun RulesScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        Button(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("НАЗАД")
-        }
+        AppBackButton(onClick = onBack)
     }
 }

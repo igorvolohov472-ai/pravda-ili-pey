@@ -2,9 +2,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="ПРАВДА ИЛИ ПЕЙ!"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
+        android:label="ПИП!"
+        android:icon="@mipmap/icon"
+android:roundIcon="@mipmap/icon"
         <activity
             android:name=".MainActivity"
             android:exported="true">

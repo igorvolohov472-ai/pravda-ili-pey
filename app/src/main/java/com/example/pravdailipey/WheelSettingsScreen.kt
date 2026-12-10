@@ -1,4 +1,3 @@
-
 package com.example.pravdailipey
 
 import androidx.compose.foundation.background
@@ -52,7 +51,12 @@ fun WheelSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF111014))
-            .padding(20.dp)
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 50.dp,
+                bottom = 20.dp
+            )
     ) {
         Text(
             "КОЛЁСА ФОРТУНЫ",
@@ -260,25 +264,21 @@ fun WheelSettingsScreen(
                 )
             }
 
-            Button(
+            AppBackButton(
                 onClick = {
                     editingWheelId = null
                     newDrink = ""
                 },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("СОХРАНИТЬ И НАЗАД")
-            }
+                text = "СОХРАНИТЬ И НАЗАД"
+            )
         }
 
         Spacer(Modifier.height(8.dp))
 
-        TextButton(
+        AppBackButton(
             onClick = onBack,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("В ГЛАВНОЕ МЕНЮ")
-        }
+            text = "В ГЛАВНОЕ МЕНЮ"
+        )
     }
 
     if (showRenameDialog) {

@@ -13,26 +13,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private val AppPurple = Color(0xFF9B7BFF)
-private val AppWhite = Color.White
 
 @Composable
 fun AppBackButton(
     onClick: () -> Unit,
-    text: String = "НАЗАД"
+    text: String = "НАЗАД",
+    enabled: Boolean = true
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
             .height(52.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = AppPurple
+            containerColor = AppPurple,
+            disabledContainerColor = AppPurple.copy(alpha = 0.4f)
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
         Text(
             text = text,
-            color = AppWhite,
+            color = Color.White,
             fontWeight = FontWeight.Bold
         )
     }

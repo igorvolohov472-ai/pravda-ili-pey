@@ -1,10 +1,14 @@
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
         android:allowBackup="true"
         android:label="ПИП!"
         android:icon="@mipmap/icon"
-android:roundIcon="@mipmap/icon"
+        android:roundIcon="@mipmap/icon"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:supportsRtl="true">
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

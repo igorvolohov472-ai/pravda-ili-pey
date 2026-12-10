@@ -210,7 +210,7 @@ fun GameScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp)
-            .padding(top = 20.dp, bottom = 20.dp),
+            .padding(top = 50.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
     ) {
@@ -401,12 +401,10 @@ fun ResultsScreen(
             }
         }
 
-        Button(
+        AppBackButton(
             onClick = onHome,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("В ГЛАВНОЕ МЕНЮ")
-        }
+            text = "В ГЛАВНОЕ МЕНЮ"
+        )
     }
 }
 
